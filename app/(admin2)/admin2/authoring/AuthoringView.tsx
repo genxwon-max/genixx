@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { readWonan, WONAN_ACCEPT } from "@/lib/wonanImport";
 import { levelSpecs } from "@/lib/blueprint";
 import { itemTone, n } from "@/lib/admin2";
 import { useAdminPrefs } from "@/lib/adminStore";
@@ -11,6 +12,7 @@ import {
   formTextOf,
   generateItems,
   generateSimilar,
+  importItems,
   stateLabel,
   typeTextOf,
   useItems,
@@ -62,13 +64,63 @@ const STATE_ORDER: Record<string, number> = { rejected: 0, draft: 1 };
  */
 type TabId = "all" | "rejected" | "draft" | "ai" | "submitted";
 
-export default function AuthoringView({ similar = [] }: { similar?: string[] }) {
-  const items = useItems();
+/** 원안지 업로드 결과 — 목록 위 띠에 적는다 */
+export type WonanUpload = { made: number; warnings: string[]; errors: string[] };
+
+/**
+ * 디자인 보기(/design5)에서 쓰는 값 — 저장소 대신 이 문항으로 목록을 세우고, 업로드 띠와
+ * 「읽는 중」 상태를 정한 채 연다. 파일을 골라도 아무것도 등록하지 않는다.
+ */
+export type AuthoringDemo = {
+  items: ItemDraft[];
+  uploading?: boolean;
+  upload?: WonanUpload;
+  /** 「파일 업로드」를 누르면 갈 주소 — 파일을 고른 셈 치고, 읽어 채운 문항 상세 시안으로 넘어간다 */
+  uploadHref?: string;
+};
+
+export default function AuthoringView({ similar = [], demo }: { similar?: string[]; demo?: AuthoringDemo }) {
+  const stored = useItems();
+  const items = demo?.items ?? stored;
   const prefs = useAdminPrefs();
   const router = useRouter();
   /* 문항 은행에서 원본을 골라 왔으면 AI 출제 판을 「비슷한 문항 만들기」로 펼친 채 연다 */
   const [open, setOpen] = useState(similar.length > 0);
   const [tab, setTab] = useState<TabId>("all");
+
+  /* ── 원안지 업로드 (2026-11-26 요청) ──
+     한글 · 워드로 채운 원안지를 올리면 ① ~ ⑬ 칸을 읽어 문항으로 등록한다(lib/wonanImport.ts).
+     한 개면 바로 문항 상세를 연다 — 읽은 칸이 맞는지 거기서 본다. 여럿이면 목록에 두고
+     무엇이 들어왔는지와 손봐야 할 곳을 위에 적는다 */
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(!!demo?.uploading);
+  const [upload, setUpload] = useState<WonanUpload | null>(demo?.upload ?? null);
+  const onFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0 || demo) return;
+    setUploading(true);
+    const drafts = [];
+    const warnings: string[] = [];
+    const errors: string[] = [];
+    for (const f of Array.from(files)) {
+      try {
+        const r = await readWonan(f);
+        drafts.push(...r.drafts);
+        warnings.push(...r.warnings);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "파일을 읽지 못했습니다.";
+        errors.push(msg.includes(f.name) ? msg : `${f.name} — ${msg}`);
+      }
+    }
+    const made = drafts.length > 0 ? importItems(drafts, prefs.loginId || "super", prefs.staffName || "운영자") : [];
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = "";
+    if (made.length === 1 && errors.length === 0 && warnings.length === 0) {
+      router.push(`/admin2/items/${made[0].id}`);
+      return;
+    }
+    setTab("all");
+    setUpload({ made: made.length, warnings, errors });
+  };
 
   const mine = useMemo(
     () =>
@@ -298,12 +350,36 @@ export default function AuthoringView({ similar = [] }: { similar?: string[] }) 
         title={open ? "AI 문항 출제" : "문항 출제"}
         actions={
           <>
+            {/* 디자인 보기(/design5)에만 — 「지식 베이스」 단추 자리(2026-11-27 요청). 갈 화면은 아직 없다 */}
+            {demo && (
+              <button type="button" className="a2-btn">
+                지식 베이스
+              </button>
+            )}
             <Link href="/admin2/items" className="a2-btn">
               문항 은행
             </Link>
             <button type="button" className="a2-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
               AI 문항 출제
             </button>
+            <button
+              type="button"
+              className="a2-btn"
+              disabled={uploading}
+              onClick={() => (demo?.uploadHref ? router.push(demo.uploadHref) : fileRef.current?.click())}
+              title="한글(.hwpx) · 워드(.docx)로 채운 원안지를 올리면 ① ~ ⑬ 칸대로 문항을 등록합니다"
+            >
+              {/* /design5 시안은 이름을 「파일 업로드」로(2026-11-27 요청) */}
+              {demo ? (uploading ? "파일 읽는 중…" : "파일 업로드") : uploading ? "원안지 읽는 중…" : "원안지 업로드"}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept={WONAN_ACCEPT}
+              multiple
+              hidden
+              onChange={(e) => onFiles(e.target.files)}
+            />
             <button
               type="button"
               className="a2-btn a2-btn-primary"
@@ -337,12 +413,49 @@ export default function AuthoringView({ similar = [] }: { similar?: string[] }) 
         }
       />
 
+      {upload && !open && (
+        <div
+          className="a2-note mb-2 flex-col gap-1"
+          style={{
+            borderLeftColor:
+              upload.errors.length > 0 || upload.made === 0
+                ? "var(--a2-danger)"
+                : upload.warnings.length > 0
+                  ? "var(--a2-warn)"
+                  : "var(--a2-ok)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <b>
+              {upload.made > 0
+                ? `원안지에서 ${upload.made}개 문항을 작성 중으로 등록했습니다. 줄을 눌러 읽은 칸이 맞는지 확인해 주세요.`
+                : "등록한 문항이 없습니다."}
+            </b>
+            <button type="button" className="a2-btn a2-btn-sm" onClick={() => setUpload(null)}>
+              닫기
+            </button>
+          </div>
+          {[...upload.errors, ...upload.warnings].length > 0 && (
+            <ul className="flex flex-col gap-0.5">
+              {upload.errors.map((e) => (
+                <li key={e} className="text-(--a2-danger)">
+                  {e}
+                </li>
+              ))}
+              {upload.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       {open && (
         <Generator
           items={items}
-          make={(spec) => generateItems(spec, prefs.loginId ?? "", prefs.staffName || "운영자")}
+          make={(spec) => (demo ? [] : generateItems(spec, prefs.loginId ?? "", prefs.staffName || "운영자"))}
           makeSimilar={(ids, per, brief) =>
-            generateSimilar(ids, per, brief, prefs.loginId ?? "", prefs.staffName || "운영자")
+            demo ? [] : generateSimilar(ids, per, brief, prefs.loginId ?? "", prefs.staffName || "운영자")
           }
           start={similar.length > 0 ? { mode: "similar", chosen: similar } : undefined}
           onCancel={() => setOpen(false)}

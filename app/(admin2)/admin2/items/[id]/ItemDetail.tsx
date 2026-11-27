@@ -151,8 +151,21 @@ const ATTEST_KEYS = new Set<string>([
   "reviewRequest",
 ]);
 
-export default function ItemDetail({ id }: { id: string }) {
-  const items = useItems();
+/**
+ * demo — 디자인 보기(/design5)에서 저장소 대신 이 문항 하나를 그린다. 저장은 저장소로 나가지 않는다.
+ * notice — 머리 아래에 얹을 한 줄(올린 파일에서 읽어 채웠다는 안내 같은 것).
+ */
+export default function ItemDetail({
+  id,
+  demo,
+  notice,
+}: {
+  id: string;
+  demo?: ItemDraft;
+  notice?: React.ReactNode;
+}) {
+  const stored = useItems();
+  const items = demo ? [demo] : stored;
   const prefs = useAdminPrefs();
   const router = useRouter();
   const [reason, setReason] = useState("");
@@ -192,6 +205,7 @@ export default function ItemDetail({ id }: { id: string }) {
      태그가 언제나 저장 한 번을 뒤따라왔다. */
   const save = () => {
     if (!item || !draft) return;
+    if (demo) return;
     patchItem(item.id, draft);
     setDraft(null);
   };
@@ -505,6 +519,7 @@ export default function ItemDetail({ id }: { id: string }) {
 
       <Body>
         <div className="grid gap-4">
+          {notice}
           {/* 맨 위의 상태 안내 줄(「검수 대기 중인 문항은 잠깁니다…」 · 「승인된 문항은 잠깁니다…」 ·
               「사용 중지된 문항입니다…」 · 「반려된 문항입니다…」)은 걷었다. 상태는 머리에 서 있고,
               푸는 길(제출 회수 · 새 판으로 고치기 · 사용 스위치)도 머리의 단추가 말한다. 누가 언제

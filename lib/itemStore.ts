@@ -2986,6 +2986,82 @@ export function generateItems(spec: GenerateSpec, author: string, authorName: st
   return made;
 }
 
+/* ───────────────────────── 원안지 업로드 (EXP-02) ─────────────────────────
+ *
+ * 원안지 파일에서 읽은 칸(lib/wonanImport.ts readWonan)을 문항으로 넣는다. 사람이 쓴 문항이라
+ * origin은 human, 상태는 작성 중이다 — 제출은 문항 상세에서 체크리스트를 짚고 한다.
+ */
+export function importItems(
+  drafts: (Partial<ItemDraft> & { lead?: string })[],
+  author: string,
+  authorName: string,
+): ItemDraft[] {
+  const list = read();
+  const stamp = Date.now().toString(36).toUpperCase();
+  const made = drafts.map((d, k) => importedItem(d, `IT-UP-${stamp}-${k + 1}`, author, authorName, now()));
+  write([...made, ...list]);
+  return made;
+}
+
+/**
+ * 원안지에서 읽은 칸 하나를 문항 한 개로 세운다 — 저장소에 넣지 않는다. importItems가 쓰고, 디자인 보기
+ * (/design5)가 올린 뒤의 문항 상세를 그리려고 쓴다. 문항 ID는 저장소가 매기는 꼴(codePrefix)로 미리 붙인다.
+ */
+export function importedItem(
+  { lead, ...d }: Partial<ItemDraft> & { lead?: string },
+  id: string,
+  author: string,
+  authorName: string,
+  at: string,
+): ItemDraft {
+  const item = fill({
+    code: "",
+    assets: [],
+    version: 1,
+    anchor: false,
+    comments: [],
+    reviews: [],
+    ...d,
+    id,
+    author,
+    authorName,
+    state: "draft",
+    origin: "human",
+    createdAt: at,
+    updatedAt: at,
+  });
+  const synced = { ...item, ...syncTags(item) };
+  /* 원안지의 지시문은 학생이 읽는 머리(material.lead)로 세운다 — 지문 칸 첫 줄에 섞어 두면 문항 상세의
+     「지시문」 칸이 비고, 지문 칸이 지시문으로 시작한다 */
+  /* 답 칸 표지(「( [정답1] )」)로 쓴 단답은 정답이 칸마다 학생이 보는 모양에 있다(slotGaps). ⑨에서 읽은
+     허용 답안(shortAnswers)을 칸이 하나뿐인 문항의 그 칸에 옮겨 둔다 — 안 그러면 「정답 1」이 빈 칸으로 남는다 */
+  const accepts = new Map(
+    synced.questions
+      .filter((q) => slotted(q) && q.shortAnswers.trim())
+      .map((q) => [q.id, q.shortAnswers.split(",").map((a) => a.trim()).filter(Boolean)]),
+  );
+  const c = lead || accepts.size > 0 ? contentOf(synced) : null;
+  const withLead = c
+    ? {
+        ...synced,
+        content: {
+          ...c,
+          material: { ...c.material, ...(lead ? { lead } : {}) },
+          nodes: c.nodes.map((n) => {
+            const accept = "kind" in n ? undefined : accepts.get(n.id);
+            if (!accept || "kind" in n || n.response.kind !== "blanks" || n.response.blanks.length !== 1) return n;
+            const [b] = n.response.blanks;
+            return b.accept?.some((a) => a.trim())
+              ? n
+              : { ...n, response: { ...n.response, blanks: [{ ...b, accept }] } };
+          }),
+        },
+        contentAuthored: true,
+      }
+    : synced;
+  return { ...withLead, code: `${codePrefix(withLead)}-001` };
+}
+
 /* ───────────────────────── 비슷한 문항 (EXP-02-2) ───────────────────────── */
 
 /** 비슷한 문항을 원본마다 몇 개까지 뽑나 */
