@@ -77,8 +77,9 @@ export type DesignState = {
  *   design3  2026-11-09 학생 홈(/student)을 대시보드로 다시 짠 시안(사용자 요청)
  *   design4  2026-11-12 공개 사이트(홈 · 하위 화면 전부)를 공공 교육 포털 모양으로 다시 짠 시안(사용자 요청).
  *            화면은 app/(design)/design4/(site)/ 아래 실제 주소와 같은 자리에 있다(design4Screens)
+ *   design5  2026-11-26 문항 출제의 「파일 업로드」 · 「지식 베이스」 수정분만 따로(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1332,6 +1333,25 @@ export const designScreens: DesignScreen[] = [
     ],
   },
   ...design4Screens(),
+  /* ── 문항 출제 · 원안지 업로드 — 한글 · 워드로 채운 원안지를 올리면 칸대로 문항을 등록(2026-11-26 사용자 요청) ── */
+  {
+    id: "wonan-upload",
+    area: "design5",
+    zone: "admin2",
+    name: "문항 출제 · 파일 업로드 · 지식 베이스",
+    wbs: "EXP-02",
+    real: "/admin2/authoring",
+    base: "/admin2/authoring",
+    states: [
+      { slug: "", name: "올리기 전", note: "머리 단추 맨 앞 「지식 베이스」 · 「AI 문항 출제」 다음에 「파일 업로드」 — 한글(.hwpx) · 워드(.docx) 원안지, 여러 파일을 한 번에" },
+      { slug: "reading", name: "파일 읽는 중", note: "단추가 「파일 읽는 중…」으로 바뀌고 막힌다" },
+      { slug: "set", name: "올린 뒤 · 세트 문항 상세", note: "파일을 읽어 바로 문항 상세로 — 원안지가 세트라 세트 문항(공통 지시문 · 지문 + S1 · S2 · S3 · S4)으로, ② ~ ⑬ 칸이 다 채워져 있다. 남은 것은 자가 체크리스트 · 제출 확인" },
+      { slug: "single", name: "올린 뒤 · 독립 문항 상세", note: "같은 길로 독립 원안지를 올리면 독립 문항 상세" },
+      { slug: "done", name: "등록 완료", note: "초록 띠 · 「원안지에서 3개 문항을 작성 중으로 등록했습니다」 · 목록 맨 위에 새 문항. 한 개만 걸림 없이 들어오면 띠 없이 바로 문항 상세가 열린다" },
+      { slug: "warn", name: "등록 · 손볼 곳 있음", note: "노란 띠 · 그림은 옮기지 않음 · 학년이나 정답을 찾지 못한 칸을 적는다" },
+      { slug: "error", name: "읽지 못함", note: "빨간 띠 · 「등록한 문항이 없습니다」 · 원안지가 아닌 파일 · 옛 한글(.hwp)" },
+    ],
+  },
 ];
 
 /** 상태의 주소 — /design/admin2/approvals/EX-2610-004/approve · /design2/admin2/items/IT-2702 */

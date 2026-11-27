@@ -165,7 +165,15 @@ function tableHtml(rows: string[][][]): string {
     const body = named ? paras.slice(1) : paras;
     return `<section data-box="보기">${body.map((p) => `<p>${p}</p>`).join("") || "<p><br></p>"}</section>`;
   }
-  const cell = (tag: string, ps: string[]) => `<${tag}>${ps.filter(Boolean).join("<br>")}</${tag}>`;
+  /* 칸 앞뒤의 빈 문단만 걷는다 — 칸 안의 빈 문단은 시의 연 · 글의 문단을 가르는 자리라 빈 줄로 남긴다 */
+  const cell = (tag: string, ps: string[]) => {
+    const blank = (p: string) => !p.replace(/<br>/g, "").trim();
+    let a = 0;
+    let z = ps.length;
+    while (a < z && blank(ps[a])) a += 1;
+    while (z > a && blank(ps[z - 1])) z -= 1;
+    return `<${tag}>${ps.slice(a, z).join("<br>")}</${tag}>`;
+  };
   const [head, ...body] = rows;
   return (
     `<table><thead><tr>${head.map((c) => cell("th", c)).join("")}</tr></thead>` +
