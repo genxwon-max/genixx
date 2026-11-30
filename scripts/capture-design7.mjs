@@ -160,12 +160,12 @@ async function shot(name, targets, at, [cx, cy, cw, ch]) {
 
 try {
   await send("Page.navigate", { url: `${BASE}/design4/home` });
-  await until("css:[role=dialog] a[href='/design4/signup/type']");
+  await until("css:[role=dialog] a[href='/design7/community/notice/NT-parent-guide']");
   await sleep(3000);
-  await shot("01-notice", ["css:[role=dialog] a[href='/design4/signup/type']"], "top", [360, 190, 560, 530]);
-  /* 공지를 누르면 회원가입으로 가는지 본 뒤, 홈으로 돌아와 공지를 닫고 이어 간다 */
-  await click("css:[role=dialog] a[href='/design4/signup/type']");
-  await path("/design4/signup/type");
+  await shot("01-notice", ["css:[role=dialog] a[href='/design7/community/notice/NT-parent-guide']"], "top", [360, 190, 560, 530]);
+  /* 공지를 누르면 안내 글로 가는지 본 뒤, 홈으로 돌아와 공지를 닫고 이어 간다 */
+  await click("css:[role=dialog] a[href='/design7/community/notice/NT-parent-guide']");
+  await path("/design7/community/notice/NT-parent-guide");
   await send("Page.navigate", { url: `${BASE}/design4/home` });
   await click("css:[role=dialog] button[aria-label='공지 닫기']");
   await until("css:header a[aria-label=회원가입]");

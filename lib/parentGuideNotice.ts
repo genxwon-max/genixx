@@ -28,16 +28,17 @@ const img = (shot: ShotId, alt: string) =>
 
 const section = (step: Step, i: number) => {
   const s: Section = { ...step, ...changed[step.shot] };
-  const shot = img(s.shot, `${s.title} 화면`);
   return [
     `<h3>${i + 1}. ${escapeHtml(s.title)}</h3>`,
     `<p>${escapeHtml(s.lead)}</p>`,
-    /* 첫 화면은 안내 공지 그림이다 — 공지처럼 누르면 회원가입으로 간다 */
-    s.shot === "01-notice" ? `<a href="${SIGNUP}">${shot}</a>` : shot,
+    img(s.shot, `${s.title} 화면`),
     `<ol>${s.points.map((p) => `<li><strong>${escapeHtml(p.label)}</strong>: ${escapeHtml(p.text)}</li>`).join("")}</ol>`,
     s.note ? `<p>※ ${escapeHtml(s.note)}</p>` : "",
   ].join("");
 };
+
+/** 홈 팝업을 누르면 가는 곳 */
+export const PARENT_NOTICE = "/design7/community/notice/NT-parent-guide";
 
 /** 홈 팝업에 세우는 그림 */
 export const PARENT_POSTER = "/notice/parent-guide/poster.png";
