@@ -29,7 +29,7 @@ export default function Design7Page() {
         처음부터 보기
       </Link>
       <Link
-        href="/design4/community/notice/NT-parent-guide"
+        href="/design7/community/notice/NT-parent-guide"
         className="ml-2.5 mt-6 inline-block rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-[15px] font-bold hover:border-slate-500"
       >
         공지에서 한 번에 보기

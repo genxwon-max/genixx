@@ -26,9 +26,9 @@ export function isMemberView(pathname: string) {
   return pathname === D4_MEMBER;
 }
 
-/** /design4 주소에서 실제 서비스 주소를 되찾는다 */
+/** /design4 주소에서 실제 서비스 주소를 되찾는다 — /design7의 공지 글도 같은 틀을 쓴다 */
 export function realOf(pathname: string) {
-  const rest = pathname.replace(/^\/design4/, "");
+  const rest = pathname.replace(/^\/design(4|7(?=\/community\/))/, "");
   return rest === "/home" || rest === "/home/member" ? "/" : rest || "/";
 }
 

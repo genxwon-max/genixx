@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PARENT_POSTER, parentGuideBody } from "./parentGuideNotice";
+import { PARENT_NOTICE, PARENT_POSTER, parentGuideBody } from "./parentGuideNotice";
 import { detailIsEmpty, type DetailMode } from "./richText";
 
 /**
@@ -184,8 +184,8 @@ const parentGuide: Notice = {
   pinned: true,
   popup: true,
   popupKind: "event",
-  popupLink: "/signup/type",
-  popupLinkLabel: "회원가입하기",
+  popupLink: PARENT_NOTICE,
+  popupLinkLabel: "학부모 안내 보기",
   poster: PARENT_POSTER,
   body: { mode: "html", body: parentGuideBody, images: [] },
 };
@@ -244,6 +244,10 @@ function read(): Content {
             popupKind: v.popupKind === "event" ? "event" : "notice",
             popupLink: v.popupLink ?? "",
             popupLinkLabel: v.popupLinkLabel ?? "",
+            /* 팝업이 회원가입으로 가던 때에 저장된 안내 공지 */
+            ...(v.id === parentGuide.id && v.popupLink === "/signup/type"
+              ? { popupLink: parentGuide.popupLink, popupLinkLabel: parentGuide.popupLinkLabel }
+              : {}),
             body: richOf(v.body),
           })),
           /* home이 없던 저장분은 「홈에는 안 보임」으로 읽는다 — 켜는 것은 사람이 정한다 */

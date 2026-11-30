@@ -145,7 +145,7 @@ const quick = [
 
 /* 고정 공지를 앞에 — 공개 사이트 공지 목록과 같은 차례 */
 const notices = [
-  { title: "처음 오신 학부모님, 이렇게 시작하세요", date: "2026.11.30", pinned: true, href: "/design4/community/notice/NT-parent-guide" },
+  { title: "처음 오신 학부모님, 이렇게 시작하세요", date: "2026.11.30", pinned: true, href: "/design7/community/notice/NT-parent-guide" },
   { title: "2026 파일럿 3회차 응시 안내", date: "2026.07.28", pinned: true, href: "/design4/community/notice/NT-001" },
   { title: "파일럿 회차는 전면 무료입니다", date: "2026.07.20", pinned: true, href: "/design4/community/notice/NT-002" },
   { title: "8월 12일 오전 시스템 점검", date: "2026.08.05", href: "/design4/community/notice/NT-003" },
