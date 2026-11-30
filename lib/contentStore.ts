@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PARENT_POSTER, parentGuideBody } from "./parentGuideNotice";
 import { detailIsEmpty, type DetailMode } from "./richText";
 
 /**
@@ -94,6 +95,8 @@ export type Notice = {
   popupLink: string;
   /** 그 단추에 적을 말 — 비우면 「자세히 보기」 */
   popupLinkLabel: string;
+  /** 팝업에 본문 대신 세울 그림 한 장 — 누르면 popupLink로 간다. 게시판 글에는 본문이 선다 */
+  poster?: string;
   body: RichText;
 };
 
@@ -173,8 +176,22 @@ const FAQ_SEED: { group: string; q: string; a: string; home: boolean }[] = [
 
 export type Content = { notices: Notice[]; faqs: Faq[] };
 
+const parentGuide: Notice = {
+  id: "NT-parent-guide",
+  title: "처음 오신 학부모님, 이렇게 시작하세요",
+  postedOn: "2026-11-30",
+  shown: true,
+  pinned: true,
+  popup: true,
+  popupKind: "event",
+  popupLink: "/signup/type",
+  popupLinkLabel: "회원가입하기",
+  poster: PARENT_POSTER,
+  body: { mode: "html", body: parentGuideBody, images: [] },
+};
+
 const SEED: Content = {
-  notices: NOTICE_SEED.map((s, i) => ({
+  notices: [parentGuide, ...NOTICE_SEED.map((s, i): Notice => ({
     id: `NT-${String(i + 1).padStart(3, "0")}`,
     title: s.title,
     postedOn: s.postedOn,
@@ -185,7 +202,7 @@ const SEED: Content = {
     popupLink: "",
     popupLinkLabel: "",
     body: { mode: "text", body: s.body, images: [] },
-  })),
+  }))],
   faqs: FAQ_SEED.map((s, i) => ({
     id: `FQ-${String(i + 1).padStart(3, "0")}`,
     group: s.group,
@@ -210,12 +227,18 @@ function read(): Content {
   if (raw === cacheRaw) return cacheValue;
   cacheRaw = raw;
   try {
-    const saved = raw ? (JSON.parse(raw) as Partial<Content>) : null;
+    const saved = raw ? (JSON.parse(raw) as Partial<Content> & { parentGuideIncluded?: boolean }) : null;
+    const notices = saved?.notices ?? SEED.notices;
+    const addGuide = !saved?.parentGuideIncluded && !notices.some(n => n.id === parentGuide.id);
     cacheValue = saved
       ? {
           /* popup이 없던 저장분은 「안 띄움」으로 읽는다 — 띄우는 것은 사람이 정한다.
              차림이 없던 저장분은 전부 안내 판이었다 — 이벤트 틀은 나중에 생겼다 */
-          notices: (saved.notices ?? SEED.notices).map((v) => ({
+          /* 그림 한 장짜리이던 때에 저장된 안내 공지는 새 글로 바꿔 읽는다 */
+          notices: (addGuide
+            ? [parentGuide, ...notices]
+            : notices.map((n) => (n.id === parentGuide.id && "linkedPoster" in n ? parentGuide : n))
+          ).map((v) => ({
             ...v,
             popup: !!v.popup,
             popupKind: v.popupKind === "event" ? "event" : "notice",
@@ -234,7 +257,7 @@ function read(): Content {
 }
 
 function write(next: Content) {
-  window.localStorage.setItem(KEY, JSON.stringify(next));
+  window.localStorage.setItem(KEY, JSON.stringify({ ...next, parentGuideIncluded: true }));
   window.dispatchEvent(new Event(EVENT));
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CloseIcon } from "@/components/Icons";
+import LinkedNoticePoster, { hasLinkedPoster } from "./LinkedNoticePoster";
 import { renderDetail } from "@/lib/richText";
 import { popupNotice, useContent } from "@/lib/contentStore";
 
@@ -135,7 +136,7 @@ export default function NoticePopup() {
   const event = notice.popupKind === "event";
   const html = renderDetail(notice.body.mode, notice.body.body, notice.body.images);
   /* 그림만 올린 이벤트 판은 그림이 판 끝까지 간다 — 여백을 두면 포스터가 액자에 갇힌다 */
-  const poster = event && notice.body.mode === "images";
+  const poster = event && (notice.body.mode === "images" || hasLinkedPoster(notice));
   const cta = event ? popupHref(notice.popupLink) : null;
   const ctaLabel = notice.popupLinkLabel.trim() || "자세히 보기";
 
@@ -174,7 +175,7 @@ export default function NoticePopup() {
       >
         {event ? (
           /* 머리띠를 걷고 ✕만 얹는다 — 포스터가 판의 첫 줄부터 시작해야 한다.
-             그림 위에서는 흰 ✕에 그림자를 깔아 밝은 포스터에서도 보이게 하고, 흰 바탕에
+             그림 위에서는 흰 ✕에 어두운 동그라미를 깔아 흰 포스터에서도 보이게 하고, 흰 바탕에
              적은 글 위에서는 회색으로 놓는다 — 바탕이 둘이라 색도 둘이다 */
           <button
             type="button"
@@ -182,7 +183,7 @@ export default function NoticePopup() {
             aria-label="공지 닫기"
             className={
               poster
-                ? "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center text-white/90 transition-opacity [filter:drop-shadow(0_1px_4px_rgb(0_0_0/0.55))] hover:text-white"
+                ? "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/55 text-white transition-colors hover:bg-slate-900/80"
                 : "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center text-slate-400 transition-colors hover:text-slate-700"
             }
           >
@@ -228,7 +229,7 @@ export default function NoticePopup() {
               )}
             </>
           )}
-          <div
+          {hasLinkedPoster(notice) ? <LinkedNoticePoster notice={notice} onClick={close} /> : <div
             className={
               poster
                 ? `popup-poster${notice.body.images.length === 1 ? " popup-poster-fit" : ""}`
@@ -237,10 +238,10 @@ export default function NoticePopup() {
                   : "type-body prose-faq mt-4 border-t border-slate-200 pt-4 text-slate-600"
             }
             dangerouslySetInnerHTML={{ __html: html }}
-          />
+          />}
         </div>
 
-        {cta &&
+        {cta && !hasLinkedPoster(notice) &&
           (cta.external ? (
             <a
               href={cta.href}

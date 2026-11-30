@@ -552,6 +552,16 @@ body {
     line-height: 1.4;
     color: var(--color-brand-950);
   }
+  .prose-faq h2 {
+    margin-top: 2.4em;
+    padding-bottom: 0.35em;
+    border-bottom: 2px solid var(--color-brand-900);
+    font-size: 1.35em;
+  }
+  .prose-faq h3 {
+    margin-top: 2em;
+    font-size: 1.15em;
+  }
   .prose-faq ul,
   .prose-faq ol {
     margin-block: 0.75em;
