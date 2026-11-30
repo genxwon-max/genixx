@@ -16,7 +16,7 @@ export default function BoardTabs({
   faqs: { q: string; href: string }[];
 }) {
   const [tab, setTab] = useState<"notice" | "faq">("notice");
-  const more = tab === "notice" ? notices[0]?.href : faqs[0]?.href;
+  const more = tab === "notice" ? "/design4/community/notice" : faqs[0]?.href;
 
   const tabBtn = (id: "notice" | "faq", label: string) => (
     <button
@@ -34,7 +34,7 @@ export default function BoardTabs({
   );
 
   return (
-    <div className="flex flex-col rounded-[28px] border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col rounded-[28px] border border-slate-200 bg-white p-6 sm:p-8">
       <div className="flex items-end justify-between border-b border-slate-200">
         <div role="tablist" className="flex gap-6">
           {tabBtn("notice", "공지사항")}
