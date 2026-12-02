@@ -9,6 +9,7 @@ import {
   AI_AUDIT_MAX,
   aiAuditable,
   aiVerdictLabel,
+  auditedItem,
   formTextOf,
   humanReviewable,
   runAiAudit,
@@ -18,6 +19,7 @@ import {
   type ItemDraft,
 } from "@/lib/itemStore";
 import DataTable, { type Col, type Filter } from "@/components/admin2/DataTable";
+import { withFormAndDates } from "../items/dateCols";
 import { Body, PageHead, Status, Tab, Tag } from "@/components/admin2/ui";
 
 /**
@@ -47,11 +49,47 @@ import { Body, PageHead, Status, Tab, Tag } from "@/components/admin2/ui";
 const dash = <span className="text-(--a2-ink-4)">—</span>;
 
 
+/**
+ * 디자인 보기(/design8)에서 저장소 대신 넘기는 값 — AI 검수할 문항을 **체크해서** 고르는 시안이다
+ * (2026-12-01 사용자 요청). 넘기지 않으면(실제 화면) 체크 없이 AI 검수 대기 전부를 돌린다.
+ */
+export type ReviewDemo = {
+  items: ItemDraft[];
+  /** 처음부터 체크해 둘 문항 */
+  chosen?: string[];
+  /** 방금 AI 검수를 마친 문항 */
+  audited?: string[];
+  /** AI 검수를 돌린 때로 적을 시각 */
+  at: string;
+};
+
+/** AI 검수를 돌릴 수 없는 까닭 — 돌릴 수 있으면 null */
+const auditBlocked = (i: ItemDraft) =>
+  aiAuditable(i)
+    ? null
+    : i.state !== "submitted"
+      ? `${stateLabel[i.state]} 문항입니다`
+      : i.aiAudit
+        ? "AI 검수를 마친 문항입니다"
+        : `AI 검수를 ${AI_AUDIT_MAX}번 모두 썼습니다`;
+
+const auditText = (total: number, approved: number, held: number, rejected: number) =>
+  `${n(total)}건을 AI로 검수했습니다 — 통과 권고 ${n(approved)} · 확인 필요 ${n(held)} · 반려 권고 ${n(rejected)}. ` +
+  "상태는 바꾸지 않았고, 모두 검수자 대기로 넘어갔습니다.";
+
+const summaryOf = (list: ItemDraft[]) => {
+  const count = (v: string) => list.filter((i) => i.aiAudit?.verdict === v).length;
+  return { text: auditText(list.length, count("approve"), count("hold"), count("reject")), ids: list.map((i) => i.id) };
+};
+
 type TabId = "all" | "ai" | "human" | "started" | "approved" | "rejected";
 
-export default function ReviewQueue() {
-  const items = useItems();
-  const [tab, setTab] = useState<TabId>("all");
+export default function ReviewQueue({ demo }: { demo?: ReviewDemo }) {
+  const stored = useItems();
+  const [demoItems, setDemoItems] = useState(demo?.items ?? []);
+  const items = demo ? demoItems : stored;
+  const [tab, setTab] = useState<TabId>(demo?.audited ? "human" : "all");
+  const [chosen, setChosen] = useState<string[]>(demo?.chosen ?? []);
 
   /* 오래 기다린 것이 위로. 넘긴 시각을 따로 들고 있지 않으므로 마지막으로 고친 때를
      쓴다 — 제출이 곧 마지막 손질이라 실제로 같은 값이다 */
@@ -139,8 +177,12 @@ export default function ReviewQueue() {
    * 돌린 뒤에는 그 묶음의 결과를 인쇄 · 다운로드할 수 있다. 문항마다의 결과는 문항 상세의
    * 검수판에서도 뽑는다.
    */
-  const [audited, setAudited] = useState<{ text: string; ids: string[] } | null>(null);
-  const queue = useMemo(() => waiting.filter(aiAuditable), [waiting]);
+  const [audited, setAudited] = useState<{ text: string; ids: string[] } | null>(() =>
+    demo?.audited ? summaryOf(demo.items.filter((i) => demo.audited?.includes(i.id))) : null,
+  );
+  const ready = useMemo(() => waiting.filter(aiAuditable), [waiting]);
+  /* 시안은 체크한 것만, 실제 화면은 AI 검수 대기 전부 */
+  const queue = demo ? ready.filter((i) => chosen.includes(i.id)) : ready;
   const batch = useMemo(
     () => (audited ? items.filter((i) => audited.ids.includes(i.id)) : []),
     [audited, items],
@@ -148,11 +190,17 @@ export default function ReviewQueue() {
 
   const audit = () => {
     if (queue.length === 0) return;
+    if (demo) {
+      const done = queue.map((i) => auditedItem(i, demo.at));
+      setDemoItems((v) => v.map((i) => done.find((d) => d.id === i.id) ?? i));
+      setAudited(summaryOf(done));
+      setChosen([]);
+      setTab("human");
+      return;
+    }
     const r = runAiAudit(queue.map((i) => i.id));
     setAudited({
-      text:
-        `${n(r.done)}건을 AI로 검수했습니다 — 통과 권고 ${n(r.approved)} · 확인 필요 ${n(r.held)} · 반려 권고 ${n(r.rejected)}. ` +
-        "상태는 바꾸지 않았고, 모두 검수자 대기로 넘어갔습니다.",
+      text: auditText(r.done, r.approved, r.held, r.rejected),
       ids: r.ids,
     });
     setTab("human");
@@ -294,6 +342,8 @@ export default function ReviewQueue() {
             </span>
           ) : aiAuditable(r) ? (
             <span className="a2-t-sm text-(--a2-ink-4)">AI 검수 전</span>
+          ) : demo && r.state === "submitted" ? (
+            <span className="a2-t-sm text-(--a2-ink-3)">AI {AI_AUDIT_MAX}회 모두 사용</span>
           ) : (
             dash
           ),
@@ -329,7 +379,7 @@ export default function ReviewQueue() {
          검수할 수 있는 줄인지는 그 화면이 검수판을 여는지로 갈린다. 목록에서는 탭(검수
          대기 · 검수 완료)이 이미 그 둘을 갈라 놓는다 */
     ],
-    [],
+    [demo],
   );
 
   const filters = useMemo<Filter<ItemDraft>[]>(
@@ -366,13 +416,21 @@ export default function ReviewQueue() {
       <PageHead
         title="문항 검수"
         actions={
+          <>
+          {demo && queue.length === 0 && (
+            <span className="mr-1 a2-t-sm text-(--a2-ink-3)">
+              {ready.length === 0 ? "AI 검수를 기다리는 문항이 없습니다" : "AI 검수할 문항을 체크해 주세요"}
+            </span>
+          )}
           <button
             type="button"
             className="a2-btn a2-btn-primary"
             disabled={queue.length === 0}
             title={
               queue.length === 0
-                ? "AI 검수를 기다리는 문항이 없습니다"
+                ? ready.length > 0
+                  ? "AI 검수할 문항을 체크해 주세요"
+                  : "AI 검수를 기다리는 문항이 없습니다"
                 : `AI 검수는 한 문항에 ${AI_AUDIT_MAX}번까지 실행할 수 있습니다`
             }
             onClick={audit}
@@ -380,6 +438,7 @@ export default function ReviewQueue() {
             AI 문항 검수
             {queue.length > 0 && <span className="a2-num"> {n(queue.length)}</span>}
           </button>
+          </>
         }
         tabsLabel="상태별 조회 조건"
         tabs={tabs.map((t) => (
@@ -388,7 +447,11 @@ export default function ReviewQueue() {
             label={t.label}
             count={n(t.rows.length)}
             active={tab === t.id}
-            onClick={() => setTab(t.id)}
+            onClick={() => {
+              setTab(t.id);
+              /* 안 보이는 탭의 체크가 남아 함께 돌지 않게 */
+              setChosen([]);
+            }}
           />
         ))}
       />
@@ -434,10 +497,34 @@ export default function ReviewQueue() {
       <DataTable
         key={tab}
         rows={rows}
-        cols={cols}
+        cols={demo ? withFormAndDates(cols) : cols}
         filters={filters}
         getKey={(r) => r.id}
         rowLink
+        /* 체크는 AI 검수를 돌릴 문항이 있는 탭에만 세운다 */
+        selection={
+          demo && rows.some(aiAuditable)
+            ? {
+                chosen,
+                labelOf: (r) => r.code || r.id,
+                blockedOf: auditBlocked,
+                onToggle: (key) =>
+                  setChosen((v) => (v.includes(key) ? v.filter((k) => k !== key) : [...v, key])),
+                onToggleMany: (keys, on) =>
+                  setChosen((v) => {
+                    const rest = v.filter((k) => !keys.includes(k));
+                    return on ? [...rest, ...keys] : rest;
+                  }),
+              }
+            : undefined
+        }
+        toolbarExtra={
+          demo && queue.length > 0 ? (
+            <span className="a2-t-sm text-(--a2-ink-2)">
+              <b className="a2-num text-(--a2-ink)">{n(queue.length)}</b>개 선택
+            </span>
+          ) : undefined
+        }
         searchHint="문항 ID · 발문 · 출제자"
         empty={current.empty}
         showCount={false}

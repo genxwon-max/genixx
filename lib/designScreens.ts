@@ -78,8 +78,9 @@ export type DesignState = {
  *   design4  2026-11-12 공개 사이트(홈 · 하위 화면 전부)를 공공 교육 포털 모양으로 다시 짠 시안(사용자 요청).
  *            화면은 app/(design)/design4/(site)/ 아래 실제 주소와 같은 자리에 있다(design4Screens)
  *   design5  2026-11-26 문항 출제의 「파일 업로드」 · 「지식 베이스」 수정분만 따로(사용자 요청)
+ *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1350,6 +1351,122 @@ export const designScreens: DesignScreen[] = [
       { slug: "done", name: "등록 완료", note: "초록 띠 · 「원안지에서 3개 문항을 작성 중으로 등록했습니다」 · 목록 맨 위에 새 문항. 한 개만 걸림 없이 들어오면 띠 없이 바로 문항 상세가 열린다" },
       { slug: "warn", name: "등록 · 손볼 곳 있음", note: "노란 띠 · 그림은 옮기지 않음 · 학년이나 정답을 찾지 못한 칸을 적는다" },
       { slug: "error", name: "읽지 못함", note: "빨간 띠 · 「등록한 문항이 없습니다」 · 원안지가 아닌 파일 · 옛 한글(.hwp)" },
+    ],
+  },
+  /* ── 진단 회차 삭제 — 목록에서 골라 지우고, 상세에서도 지운다. 진행중은 못 지운다(2026-12-01 사용자 요청) ──
+     회차 번호는 components/design/screens/roundDeleteSample.ts에 있는 것이다 */
+  {
+    id: "round-delete-list",
+    area: "design8",
+    zone: "admin2",
+    name: "진단 회차 · 선택 삭제",
+    wbs: "ADM-05",
+    real: "/admin2/rounds",
+    base: "/admin2/rounds",
+    states: [
+      { slug: "", name: "목록", note: "줄마다 체크 · 머리의 전체 선택 · 「선택 삭제」. 진행중 회차는 체크가 꺼져 있고 까닭을 적는다" },
+      { slug: "selected", name: "선택한 모습", note: "2개 선택 · 「선택 삭제」가 켜진다" },
+      { slug: "all", name: "전체 선택", note: "진행중 2개는 빠진다" },
+      { slug: "confirm", name: "삭제 확인 창", popup: true, note: "지울 회차 · 함께 지워지는 것 · 되돌릴 수 없음" },
+      { slug: "done", name: "삭제 뒤", note: "지운 회차가 빠지고 초록 띠로 알린다" },
+      { slug: "running", name: "진행중 회차만 남은 목록", note: "지울 것이 없어 전체 선택도 꺼진다" },
+    ],
+  },
+  {
+    id: "round-delete-detail",
+    area: "design8",
+    zone: "admin2",
+    name: "회차 상세 · 삭제",
+    wbs: "ADM-05-4",
+    real: "/admin2/rounds/[id]",
+    base: "/admin2/rounds",
+    states: [
+      { slug: "2027-1", name: "대기중 회차 · 2027 1회차", note: "머리 단추 끝에 「삭제」" },
+      { slug: "2027-1/confirm", name: "대기중 회차 · 삭제 확인 창", popup: true },
+      { slug: "2026-4", name: "대기중 회차 · 2026 파일럿 4회차" },
+      { slug: "2026-3", name: "진행중 회차 · 응시 중", note: "「삭제」가 꺼져 있고 까닭을 적는다" },
+      { slug: "2026-2", name: "진행중 회차 · 채점 중", note: "「삭제」가 꺼져 있고 까닭을 적는다" },
+      { slug: "2026-1", name: "마감 회차 · 2026 파일럿 1회차" },
+      { slug: "2026-1/confirm", name: "마감 회차 · 삭제 확인 창", popup: true, note: "답안 · 채점 · 보고서 수를 빨간 글씨로 알린다" },
+      { slug: "2026-1/done", name: "상세에서 삭제한 뒤", note: "목록으로 돌아와 초록 띠로 알린다" },
+      { slug: "2025-4", name: "마감 회차 · 2025 파일럿 4회차" },
+    ],
+  },
+  {
+    id: "review-check",
+    area: "design8",
+    zone: "admin2",
+    name: "문항 검수 · 체크해서 AI 검수 · 구성 · 일시 · 수정일시",
+    wbs: "EXP-03",
+    real: "/admin2/review",
+    base: "/admin2/review",
+    states: [
+      { slug: "", name: "목록", note: "줄마다 체크 · 머리의 전체 선택. 체크하기 전에는 「AI 문항 검수」가 꺼져 있다. AI 검수를 할 수 없는 문항은 체크가 꺼져 있다. 「구성」 칸에 독립 · 세트. 맨 오른쪽에 「일시」 · 「수정일시」" },
+      { slug: "selected", name: "선택한 모습", note: "2개 선택 · 「AI 문항 검수 2」가 켜진다" },
+      { slug: "all", name: "전체 선택", note: "AI 검수를 할 수 있는 문항만 선택된다" },
+      { slug: "done", name: "AI 검수 뒤", note: "체크한 문항만 검수자 대기로 넘어가고 결과 띠가 선다" },
+      { slug: "empty", name: "AI 검수할 문항이 없을 때", note: "체크 칸이 없고 단추도 꺼져 있다" },
+    ],
+  },
+  /* 문항 목록 셋(출제 · 검수 · 은행)의 맨 오른쪽 두 칸. 검수는 위 화면에 함께 들어 있다 */
+  {
+    id: "authoring-dates",
+    area: "design8",
+    zone: "admin2",
+    name: "문항 출제 · 구성 · 일시 · 수정일시",
+    wbs: "EXP-02",
+    real: "/admin2/authoring",
+    base: "/admin2/authoring",
+    states: [{ slug: "", name: "목록", note: "「구성」 칸에 독립 · 세트. 맨 오른쪽에 「일시」 · 「수정일시」" }],
+  },
+  {
+    id: "bank-dates",
+    area: "design8",
+    zone: "admin2",
+    name: "문항 은행 · 구성 · 일시 · 수정일시",
+    wbs: "ADM-04",
+    real: "/admin2/items",
+    base: "/admin2/items",
+    states: [{ slug: "", name: "목록", note: "「구성」 칸에 독립 · 세트. 맨 오른쪽에 「일시」 · 「수정일시」" }],
+  },
+  {
+    id: "standard-codes",
+    area: "design8",
+    zone: "admin2",
+    name: "문항 출제 상세 · 성취기준 코드 여러 개",
+    wbs: "ADM-04-1",
+    real: "/admin2/items/[문항]",
+    base: "/admin2/authoring/standards",
+    states: [
+      { slug: "", name: "코드 3개", note: "코드와 내용이 한 줄. 줄마다 「삭제」, 아래에 「+ 코드 추가」 · 「단원에서 고르기」. 코드 여러 개를 붙여 넣으면 줄이 나뉜다" },
+      { slug: "one", name: "코드 1개", note: "단원을 고르면 지금처럼 첫 코드가 들어간다" },
+      { slug: "empty", name: "빈 문항" },
+      { slug: "added", name: "코드 추가를 누른 모습", note: "빈 줄이 하나 더 생긴다" },
+      { slug: "picker", name: "단원에서 고르기", note: "단원의 성취기준을 체크하면 줄이 생기고, 풀면 빠진다" },
+      { slug: "wrong", name: "잘못 적은 코드", note: "줄 아래에 까닭을 적는다 — 다른 학년 · 형식 · 같은 코드" },
+      { slug: "set", name: "세트 문항 안의 문항", note: "세트는 문항마다 따로 적는다" },
+      { slug: "locked", name: "검수 대기 · 잠긴 모습", note: "보기만 한다" },
+    ],
+  },
+  /* ── 학생 상세 · 수정 · 삭제 — 보호자가 「학생」 탭에서 아이를 열어 고치고 지운다(2026-12-02 사용자 요청) ── */
+  {
+    id: "child-manage",
+    area: "design8",
+    zone: "my",
+    name: "학생 상세 · 수정 · 삭제",
+    wbs: "ACC-03-1",
+    real: "/my/children/[id]",
+    base: "/my/children/sample",
+    states: [
+      { slug: "", name: "학생 상세", who: "보호자", note: "이름 옆에 「정보 수정」 · 「학생 삭제」" },
+      { slug: "edit", name: "정보 수정", who: "보호자", note: "등록 화면과 같은 칸 · 같은 검사. 값이 채워진 채로 열린다" },
+      { slug: "edit/error", name: "정보 수정 · 입력 오류", who: "보호자" },
+      { slug: "saved", name: "저장한 뒤", who: "보호자", note: "상세로 돌아와 초록 띠" },
+      { slug: "delete", name: "삭제 확인 창", who: "보호자", popup: true, note: "함께 사라지는 것(등록 정보 · 접속코드 · 남은 응시권) · 되돌릴 수 없음" },
+      { slug: "deleted", name: "삭제 뒤 · 학생 목록", who: "보호자", note: "지운 아이가 빠지고 초록 띠" },
+      { slug: "record", name: "결과가 있는 학생 상세", who: "보호자" },
+      { slug: "record/delete", name: "결과가 있는 학생 · 삭제 창", who: "보호자", popup: true, note: "여기서 지우지 않고 「자료 파기 요청」으로 보낸다" },
+      { slug: "list", name: "삭제 전 · 학생 목록", who: "보호자" },
     ],
   },
 ];

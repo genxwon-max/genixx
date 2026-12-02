@@ -293,6 +293,15 @@ const Danger = ({ children }: { children: React.ReactNode }) => (
   <span style={{ color: toneColor.danger }}>{children}</span>
 );
 
+/** 성취기준 코드 칸을 바꿔 세우는 것이 받는 값 */
+export type StandardFieldProps = {
+  q: Question;
+  band: GradeBand;
+  disabled: boolean;
+  standards: UnitStandard[];
+  onChange: (next: Question) => void;
+};
+
 /**
  * 문항 하나의 분류 줄 — 인지단계 · Tag A · 출제 의도 · Tag B · 형식 · 난이도|배점.
  *
@@ -316,6 +325,7 @@ export function QuestionClassRows({
   withLevel = true,
   ncic = true,
   standards = [],
+  standardField,
   onChange,
 }: {
   q: Question;
@@ -338,6 +348,8 @@ export function QuestionClassRows({
    * 들어가고(withUnitStandard), 칸을 누르면 이 목록에서 같은 단원의 다른 코드를 고를 수 있다.
    */
   standards?: UnitStandard[];
+  /** 디자인 보기(/design8)에서 성취기준 코드 칸 자리에 세울 것 — 실제 화면은 넘기지 않는다 */
+  standardField?: (p: StandardFieldProps) => React.ReactNode;
   onChange: (next: Question) => void;
 }) {
   const set = (patch: Partial<Question>) => onChange({ ...q, ...patch });
@@ -420,43 +432,47 @@ export function QuestionClassRows({
           줄을 그 칸으로 짓는다(lib/itemStore.ts syncTags) */}
       <FormRow label="Tag A (학력)" req>
         <CellLine label="성취기준 코드">
-          <div className="a2-cell-split" style={{ gridTemplateColumns: "9rem minmax(0, 1fr)" }}>
-            <input
-              className="a2-input a2-input-lg a2-mono self-center"
-              value={q.standardCode}
-              disabled={disabled}
-              list={standards.length > 0 ? `standards-${q.id}` : undefined}
-              onChange={(e) => {
-                /* 목록에서 고른 코드면 성취기준 내용도 따라 바꾼다 — 비었거나 목록의 다른 코드 원문일 때만.
-                   손으로 적은 내용은 덮지 않는다 */
-                const code = e.target.value;
-                const hit = standards.find((x) => x.code === code);
-                const auto = !q.standardText.trim() || standards.some((x) => x.text === q.standardText);
-                set(hit?.text && auto ? { standardCode: code, standardText: hit.text } : { standardCode: code });
-              }}
-              placeholder={`예) ${codeSamples[band][0]}`}
-              aria-invalid={!std.ok}
-              aria-label="성취기준 코드"
-            />
-            {standards.length > 0 && (
-              <datalist id={`standards-${q.id}`}>
-                {standards.map((x) => (
-                  <option key={x.code} value={x.code}>
-                    {x.text}
-                  </option>
-                ))}
-              </datalist>
-            )}
-            <GrowTextarea
-              line
-              className="a2-textarea a2-textarea-lg"
-              value={q.standardText}
-              disabled={disabled}
-              onChange={(e) => set({ standardText: e.target.value })}
-              placeholder={`예) ${cardExamples.standardText}`}
-              aria-label="성취기준 내용"
-            />
-          </div>
+          {standardField ? (
+            standardField({ q, band, disabled, standards, onChange })
+          ) : (
+            <div className="a2-cell-split" style={{ gridTemplateColumns: "9rem minmax(0, 1fr)" }}>
+              <input
+                className="a2-input a2-input-lg a2-mono self-center"
+                value={q.standardCode}
+                disabled={disabled}
+                list={standards.length > 0 ? `standards-${q.id}` : undefined}
+                onChange={(e) => {
+                  /* 목록에서 고른 코드면 성취기준 내용도 따라 바꾼다 — 비었거나 목록의 다른 코드 원문일 때만.
+                     손으로 적은 내용은 덮지 않는다 */
+                  const code = e.target.value;
+                  const hit = standards.find((x) => x.code === code);
+                  const auto = !q.standardText.trim() || standards.some((x) => x.text === q.standardText);
+                  set(hit?.text && auto ? { standardCode: code, standardText: hit.text } : { standardCode: code });
+                }}
+                placeholder={`예) ${codeSamples[band][0]}`}
+                aria-invalid={!std.ok}
+                aria-label="성취기준 코드"
+              />
+              {standards.length > 0 && (
+                <datalist id={`standards-${q.id}`}>
+                  {standards.map((x) => (
+                    <option key={x.code} value={x.code}>
+                      {x.text}
+                    </option>
+                  ))}
+                </datalist>
+              )}
+              <GrowTextarea
+                line
+                className="a2-textarea a2-textarea-lg"
+                value={q.standardText}
+                disabled={disabled}
+                onChange={(e) => set({ standardText: e.target.value })}
+                placeholder={`예) ${cardExamples.standardText}`}
+                aria-label="성취기준 내용"
+              />
+            </div>
+          )}
         </CellLine>
         <CellLine label="학습 요소">
           <GrowTextarea

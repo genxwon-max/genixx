@@ -3540,6 +3540,59 @@ export const aiVerdictLabel: Record<AiVerdict, string> = {
   reject: "반려 권고",
 };
 
+/** 문항 하나에 AI 검수 결과를 붙인 것 — 저장하지 않는다. 디자인 보기(/design8/admin2/review)도 쓴다 */
+export function auditedItem(item: ItemDraft, at: string): ItemDraft {
+  /* 문항 카드 항목마다 판정한 보고서(lib/cardReport.ts)에서 권고를 낸다. 3단 소견(checks)은 기록과
+     옛 콘솔이 읽는 꼴이라 보고서 항목을 갈래별로 모아 채운다 */
+  const report = buildCardReport(item);
+  const r = reportVerdict(report);
+  const verdict: AiVerdict = r.verdict;
+  const result = { blocks: report.fails, warns: report.warns };
+  const round = (item.aiAuditCount ?? 0) + 1;
+
+  const audit: AiAudit = {
+    at,
+    round,
+    checks: reviewChecks.map((c) => {
+      const mine = report.sections.filter((x) => x.tier === c.id && x.status !== "ok");
+      return {
+        id: c.id,
+        ok: !mine.some((x) => x.status === "fail"),
+        notes: mine.flatMap((x) =>
+          x.findings.map(
+            (f) =>
+              `${x.status === "fail" ? "[보완 필요] " : "[확인 필요] "}${sectionName(x)} — ${f.text} → ${f.fix}`,
+          ),
+        ),
+      };
+    }),
+    blocks: result.blocks,
+    warns: result.warns,
+    verdict,
+    code: r.code,
+    text: r.text ?? (verdict === "approve" ? APPROVE_TEXT : undefined),
+  };
+
+  return {
+    ...item,
+    aiAudit: audit,
+    aiAuditCount: round,
+    /* 출제자도 볼 수 있게 한 줄 남긴다. 결론이 아니므로 kind는 note다 */
+    comments: [
+      ...item.comments,
+      {
+        at,
+        by: AI_REVIEWER,
+        role: "ai" as const,
+        kind: "note" as CommentKind,
+        text:
+          `AI 검수 ${round}/${AI_AUDIT_MAX}회 — ${aiVerdictLabel[verdict]}` +
+          ` (보완 필요 ${result.blocks} · 확인 필요 ${result.warns}). 검수자에게 넘깁니다.`,
+      },
+    ],
+  };
+}
+
 /**
  * AI 검수를 돌린다 (EXP-03-2).
  *
@@ -3570,59 +3623,12 @@ export function runAiAudit(ids: string[]): {
 
   const next = read().map((item) => {
     if (!ids.includes(item.id) || !aiAuditable(item)) return item;
-    /* 문항 카드 항목마다 판정한 보고서(lib/cardReport.ts)에서 권고를 낸다. 3단 소견(checks)은 기록과
-       옛 콘솔이 읽는 꼴이라 보고서 항목을 갈래별로 모아 채운다 */
-    const report = buildCardReport(item);
-    const r = reportVerdict(report);
-    const verdict: AiVerdict = r.verdict;
-    const result = { blocks: report.fails, warns: report.warns };
+    const out = auditedItem(item, at);
     done += 1;
     ran.push(item.id);
-    if (verdict === "approve") approved += 1;
-    if (verdict === "reject") rejected += 1;
-    const round = (item.aiAuditCount ?? 0) + 1;
-
-    const audit: AiAudit = {
-      at,
-      round,
-      checks: reviewChecks.map((c) => {
-        const mine = report.sections.filter((x) => x.tier === c.id && x.status !== "ok");
-        return {
-          id: c.id,
-          ok: !mine.some((x) => x.status === "fail"),
-          notes: mine.flatMap((x) =>
-            x.findings.map(
-              (f) =>
-                `${x.status === "fail" ? "[보완 필요] " : "[확인 필요] "}${sectionName(x)} — ${f.text} → ${f.fix}`,
-            ),
-          ),
-        };
-      }),
-      blocks: result.blocks,
-      warns: result.warns,
-      verdict,
-      code: r.code,
-      text: r.text ?? (verdict === "approve" ? APPROVE_TEXT : undefined),
-    };
-
-    return {
-      ...item,
-      aiAudit: audit,
-      aiAuditCount: round,
-      /* 출제자도 볼 수 있게 한 줄 남긴다. 결론이 아니므로 kind는 note다 */
-      comments: [
-        ...item.comments,
-        {
-          at,
-          by: AI_REVIEWER,
-          role: "ai" as const,
-          kind: "note" as CommentKind,
-          text:
-            `AI 검수 ${round}/${AI_AUDIT_MAX}회 — ${aiVerdictLabel[verdict]}` +
-            ` (보완 필요 ${result.blocks} · 확인 필요 ${result.warns}). 검수자에게 넘깁니다.`,
-        },
-      ],
-    };
+    if (out.aiAudit?.verdict === "approve") approved += 1;
+    if (out.aiAudit?.verdict === "reject") rejected += 1;
+    return out;
   });
 
   write(next);

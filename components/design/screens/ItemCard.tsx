@@ -89,7 +89,7 @@ const base = seedItem("IT-2603")!;
 const blank0 = blankQuestion([], "choice", { level: "S1" });
 
 /** 원안지 「1. 문항 S1」을 칸마다 적은 문항 */
-const s1: Question = {
+export const s1: Question = {
   ...blank0,
   id: "q1",
   type: "choice",
@@ -135,7 +135,7 @@ const EMPTY: Response = { kind: "blanks", blanks: [] };
 function more(id: string, level: Level, stem: string, extra: Partial<Question>): Question {
   return { ...blankQuestion([s1], "choice", { level }), id, stem, stemMode: "text", ...extra };
 }
-const s2 = more("q2", "S2", "㉠ ~ ㉣ 가운데 빗방울이 한꺼번에 많이 떨어지는 모습을 나타낸 말은?", {
+export const s2 = more("q2", "S2", "㉠ ~ ㉣ 가운데 빗방울이 한꺼번에 많이 떨어지는 모습을 나타낸 말은?", {
   type: "choice",
   choices: ["㉠ 또르르 또르르", "㉡ 토독토독", "㉢ 퐁당퐁당", "㉣ 와르르"],
   answer: 3,
@@ -143,9 +143,9 @@ const s2 = more("q2", "S2", "㉠ ~ ㉣ 가운데 빗방울이 한꺼번에 많�
   points: 2,
 });
 const S3_STEM = "빗방울이 창문을 두드리는 소리를 흉내 내는 말을 한 가지 쓰시오. ( [정답1] )";
-const s3 = more("q3", "S3", S3_STEM, { type: "short", b: 1, points: 4 });
+export const s3 = more("q3", "S3", S3_STEM, { type: "short", b: 1, points: 4 });
 const S4_STEM = "이 시에서 빗방울을 ‘악단’에 빗댄 까닭을 시의 내용을 근거로 들어 쓰시오.\n{서술형1}";
-const s4 = more("q4", "S4", S4_STEM, { type: "descriptive", b: 1.5, points: 6 });
+export const s4 = more("q4", "S4", S4_STEM, { type: "descriptive", b: 1.5, points: 6 });
 
 const nodeOf = (q: Question): ContentQuestion => ({
   id: q.id,
@@ -158,7 +158,7 @@ const nodeOf = (q: Question): ContentQuestion => ({
           .response,
 });
 
-function itemOf(qs: Question[], over: Partial<ItemDraft> = {}): ItemDraft {
+export function itemOf(qs: Question[], over: Partial<ItemDraft> = {}): ItemDraft {
   const set = qs.length > 1;
   return {
     ...base,

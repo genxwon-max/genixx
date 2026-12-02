@@ -127,6 +127,13 @@ export type Selection<T> = {
   onToggleMany: (keys: string[], on: boolean) => void;
   /** 체크상자에 읽어 줄 이름. 없으면 열쇠를 읽는다 */
   labelOf?: (row: T) => string;
+  /**
+   * 고를 수 없는 줄의 까닭 — 고를 수 있으면 null. 그 줄의 체크는 꺼지고 머리의 전체 선택에도 빠진다.
+   *
+   * 이 값을 주면 체크 칸 전체를 누르게 한다 — 줄 누르기(rowLink)와 함께 쓰는 표에서 14px 체크를 살짝
+   * 빗나가면 상세가 열린다.
+   */
+  blockedOf?: (row: T) => string | null;
 };
 
 /**
@@ -168,6 +175,40 @@ function groupOptions(options: Filter<unknown>["options"]) {
     else out.push([o.group, [o]]);
   }
   return out;
+}
+
+/** 줄의 체크상자 — whole이면 칸 전체를 누른다(Selection의 blockedOf 주석) */
+function SelectBox({
+  on,
+  name,
+  blocked,
+  whole,
+  onToggle,
+}: {
+  on: boolean;
+  name: string;
+  blocked: string | null;
+  whole: boolean;
+  onToggle: () => void;
+}) {
+  const box = (
+    <input
+      type="checkbox"
+      checked={on && blocked == null}
+      disabled={blocked != null}
+      onChange={onToggle}
+      aria-label={blocked ? `${name} 선택 불가 — ${blocked}` : `${name} 선택`}
+    />
+  );
+  if (!whole) return box;
+  return (
+    <label
+      title={blocked ?? undefined}
+      className={`-mx-3 -my-2 flex items-center px-3 py-3 ${blocked ? "cursor-not-allowed" : "cursor-pointer"}`}
+    >
+      {box}
+    </label>
+  );
 }
 
 const hideCls = {
@@ -284,7 +325,7 @@ export default function DataTable<T>({
   /* 고른 것 — 표는 들고 있지 않고 부르는 쪽의 목록을 되비추기만 한다.
      머리의 체크상자는 지금 쪽에 보이는 줄만 본다(Selection 주석). */
   const chosenSet = useMemo(() => new Set(selection?.chosen ?? []), [selection?.chosen]);
-  const pageKeys = slice.map(getKey);
+  const pageKeys = slice.filter((r) => !selection?.blockedOf?.(r)).map(getKey);
   const pageAllOn = pageKeys.length > 0 && pageKeys.every((k) => chosenSet.has(k));
   const pageSomeOn = pageKeys.some((k) => chosenSet.has(k));
 
@@ -449,6 +490,7 @@ export default function DataTable<T>({
                     ref={(el) => {
                       if (el) el.indeterminate = !pageAllOn && pageSomeOn;
                     }}
+                    disabled={selection.blockedOf != null && pageKeys.length === 0}
                     onChange={() => selection.onToggleMany(pageKeys, !pageAllOn)}
                     aria-label="이 페이지의 항목 모두 선택"
                   />
@@ -504,11 +546,12 @@ export default function DataTable<T>({
               >
                 {selection && (
                   <td>
-                    <input
-                      type="checkbox"
-                      checked={chosenSet.has(getKey(r))}
-                      onChange={() => selection.onToggle(getKey(r))}
-                      aria-label={`${selection.labelOf?.(r) ?? getKey(r)} 선택`}
+                    <SelectBox
+                      on={chosenSet.has(getKey(r))}
+                      name={selection.labelOf?.(r) ?? getKey(r)}
+                      blocked={selection.blockedOf?.(r) ?? null}
+                      whole={selection.blockedOf != null}
+                      onToggle={() => selection.onToggle(getKey(r))}
                     />
                   </td>
                 )}

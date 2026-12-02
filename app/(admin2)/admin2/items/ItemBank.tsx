@@ -13,6 +13,7 @@ import {
   type ItemState,
 } from "@/lib/itemStore";
 import DataTable, { type Col, type CsvSpec, type Filter } from "@/components/admin2/DataTable";
+import { withFormAndDates } from "./dateCols";
 import { PageHead, Status, Tab, Tag } from "@/components/admin2/ui";
 
 /**
@@ -223,6 +224,8 @@ const COLS: Col<ItemDraft>[] = [
   },
 ];
 
+const DATED_COLS = withFormAndDates(COLS);
+
 /**
  * 문항 정보 CSV — 표에 없는 분류 값(단원 · 성취기준 · Tag A/B · 난이도 · 배점)까지 싣는다.
  *
@@ -287,6 +290,7 @@ export default function ItemBank({
   items: given,
   chosen: startChosen = [],
   hrefOf = similarHref,
+  dates = false,
 }: {
   /** 늘어놓을 문항 — 디자인 보기만 넘긴다. 없으면 저장소의 문항 */
   items?: ItemDraft[];
@@ -294,6 +298,8 @@ export default function ItemBank({
   chosen?: string[];
   /** 「비슷한 문항 만들기」가 가는 곳 */
   hrefOf?: (ids: string[]) => string;
+  /** 구성(독립 · 세트) 칸과 맨 오른쪽 일시 · 수정일시 두 칸을 세운다 — 디자인 보기(/design8)만 켠다 */
+  dates?: boolean;
 } = {}) {
   const stored = useItems();
   const items = given ?? stored;
@@ -374,7 +380,7 @@ export default function ItemBank({
       <DataTable
         key={tab}
         rows={rows}
-        cols={COLS}
+        cols={dates ? DATED_COLS : COLS}
         getKey={(r) => r.id}
         rowLink
         filters={FILTERS}

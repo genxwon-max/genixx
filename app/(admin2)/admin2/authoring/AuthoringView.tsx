@@ -20,6 +20,7 @@ import {
 } from "@/lib/itemStore";
 import DataTable, { type Col, type Filter } from "@/components/admin2/DataTable";
 import { PageHead, Status, Tab, Tag } from "@/components/admin2/ui";
+import { withFormAndDates } from "../items/dateCols";
 import Generator from "./Generator";
 
 /**
@@ -77,6 +78,10 @@ export type AuthoringDemo = {
   upload?: WonanUpload;
   /** 「파일 업로드」를 누르면 갈 주소 — 파일을 고른 셈 치고, 읽어 채운 문항 상세 시안으로 넘어간다 */
   uploadHref?: string;
+  /** 구성(독립 · 세트) 칸과 맨 오른쪽 일시 · 수정일시 두 칸을 세운다(/design8) */
+  dates?: boolean;
+  /** 문항 ID를 누르면 갈 주소 — 적지 않으면 실제 문항 상세 */
+  itemHref?: string;
 };
 
 export default function AuthoringView({ similar = [], demo }: { similar?: string[]; demo?: AuthoringDemo }) {
@@ -207,7 +212,7 @@ export default function AuthoringView({ similar = [], demo }: { similar?: string
         value: (r) => r.code || r.id,
         /* 줄을 누르면 이 링크가 대신 눌린다(DataTable의 rowLink) */
         cell: (r) => (
-          <Link href={`/admin2/items/${r.id}`} className="a2-mono font-semibold text-(--a2-ink)">
+          <Link href={demo?.itemHref ?? `/admin2/items/${r.id}`} className="a2-mono font-semibold text-(--a2-ink)">
             {r.code || <span className="text-(--a2-ink-4)">ID 미정</span>}
           </Link>
         ),
@@ -317,7 +322,7 @@ export default function AuthoringView({ similar = [], demo }: { similar?: string
          넘긴 문항은 여기서 고칠 수 없는데, 그 사실은 상태 칸(검수 대기)이 줄에서 말하고
          상세가 잠긴 채로 열려 한 번 더 말한다 */
     ],
-    [],
+    [demo?.itemHref],
   );
 
   /* 상태와 출처는 위 지표 띠가 맡는다. 같은 조건을 두 군데서 걸면 서로 부딪친다 —
@@ -478,7 +483,7 @@ export default function AuthoringView({ similar = [], demo }: { similar?: string
         <DataTable
           key={tab}
           rows={rows}
-          cols={cols}
+          cols={demo?.dates ? withFormAndDates(cols) : cols}
           filters={filters}
           getKey={(r) => r.id}
           rowLink

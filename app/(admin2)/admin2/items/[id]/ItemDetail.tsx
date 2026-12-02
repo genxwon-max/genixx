@@ -61,7 +61,7 @@ import BandUnitRows from "./BandUnitRows";
 import LevelCounts from "./LevelCounts";
 import ReviewPanel from "./ReviewPanel";
 import SubmitChecklist from "./SubmitChecklist";
-import { QuestionClassRows, QuestionContentRows, QuestionList } from "./QuestionEditor";
+import { QuestionClassRows, QuestionContentRows, QuestionList, type StandardFieldProps } from "./QuestionEditor";
 
 /** 지문 칸에 문단을 이을 때의 틈 — 빈 줄 하나 */
 const PARAGRAPH_GAP = String.fromCharCode(10, 10);
@@ -153,16 +153,24 @@ const ATTEST_KEYS = new Set<string>([
 
 /**
  * demo — 디자인 보기(/design5)에서 저장소 대신 이 문항 하나를 그린다. 저장은 저장소로 나가지 않는다.
+ * backHref · openQuestion · standardField — 디자인 보기(/design8)에서 「이전으로」의 주소, 처음부터 들어가 있을
+ * 세트 문항, 성취기준 코드 칸 자리에 세울 것.
  * notice — 머리 아래에 얹을 한 줄(올린 파일에서 읽어 채웠다는 안내 같은 것).
  */
 export default function ItemDetail({
   id,
   demo,
   notice,
+  backHref = "/admin2/items",
+  openQuestion,
+  standardField,
 }: {
   id: string;
   demo?: ItemDraft;
   notice?: React.ReactNode;
+  backHref?: string;
+  openQuestion?: string;
+  standardField?: (p: StandardFieldProps) => React.ReactNode;
 }) {
   const stored = useItems();
   const items = demo ? [demo] : stored;
@@ -172,7 +180,7 @@ export default function ItemDetail({
   /** 고치는 중인 값. null이면 손대지 않았다는 뜻이다 */
   const [draft, setDraft] = useState<Partial<ItemDraft> | null>(null);
   /** 세트에서 들어가 있는 문항. null이면 목록을 보고 있다 */
-  const [openQ, setOpenQ] = useState<string | null>(null);
+  const [openQ, setOpenQ] = useState<string | null>(openQuestion ?? null);
   /** 응시 화면 미리보기를 띄웠는가 */
   const [preview, setPreview] = useState(false);
   /** 지문을 문서 편집기로 열었는가 — 열 때 편 블록 중 편집기가 못 고치는 것(atoms)을 들고 있다 */
@@ -217,7 +225,7 @@ export default function ItemDetail({
         <PageHead
           title="문항을 찾지 못했습니다"
           back={
-            <Link href="/admin2/items" className="a2-btn">
+            <Link href={backHref} className="a2-btn">
               ← 이전으로
             </Link>
           }
@@ -403,6 +411,7 @@ export default function ItemDetail({
                   q={qs[openIndex]}
                   band={view.band}
                   standards={unitStandards(view)}
+                  standardField={standardField}
                   disabled={locked}
                   onChange={(next: Question) => setQuestion(openIndex, next)}
                 />
@@ -436,7 +445,7 @@ export default function ItemDetail({
       <PageHead
         title={view.code || "문항 ID 미정"}
         back={
-          <Link href="/admin2/items" className="a2-btn">
+          <Link href={backHref} className="a2-btn">
             ← 이전으로
           </Link>
         }
@@ -676,6 +685,7 @@ export default function ItemDetail({
                   q={qs[0]}
                   band={view.band}
                   standards={unitStandards(view)}
+                  standardField={standardField}
                   disabled={locked}
                   onChange={(next: Question) => setQuestion(0, next)}
                 />
