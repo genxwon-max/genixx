@@ -78,7 +78,7 @@ export type DesignState = {
  *   design4  2026-11-12 공개 사이트(홈 · 하위 화면 전부)를 공공 교육 포털 모양으로 다시 짠 시안(사용자 요청).
  *            화면은 app/(design)/design4/(site)/ 아래 실제 주소와 같은 자리에 있다(design4Screens)
  *   design5  2026-11-26 문항 출제의 「파일 업로드」 · 「지식 베이스」 수정분만 따로(사용자 요청)
- *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제 · 홈에서 학생으로 바로 진단하기(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
+ *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제 · 홈에서 학생으로 바로 진단하기, 진단 접수의 맛보기 · 학교급 → 학년 칩(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
  */
 export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8";
 
@@ -1484,6 +1484,22 @@ export const designScreens: DesignScreen[] = [
       { slug: "student", name: "보호자가 연 학생 화면", who: "학생", note: "위에 노란 띠와 「보호자 화면으로」. 과목마다 「진단 시작」" },
       { slug: "back", name: "보호자 화면으로 돌아온 뒤", who: "보호자", note: "초록 띠" },
       { slug: "nopay", name: "결제한 진단이 없는 아이", who: "보호자", popup: true, note: "학생 화면을 열지 않고 결제로 보낸다" },
+    ],
+  },
+  /* ── 진단 접수 · 맛보기 단추 · 학교급 → 학년 칩 — 왼쪽 학년 칸을 걷고 위에 칩 두 줄(2026-12-02 사용자 요청) ── */
+  {
+    id: "student-apply-taste",
+    area: "design8",
+    zone: "student",
+    name: "진단 접수 · 맛보기 · 학교급 → 학년 칩",
+    wbs: "ASM-01",
+    real: "/student/apply",
+    base: "/student/apply",
+    states: [
+      { slug: "", name: "내 학년(초4)이 골라진 처음 모습", who: "학생", note: "머리 오른쪽 「맛보기 풀어보기」 · 검색 칸 위 학교급 · 학년 칩" },
+      { slug: "free", name: "응시료 · 무료만", who: "학생" },
+      { slug: "middle", name: "중학교 1학년을 고른 모습", who: "학생", note: "아직 열린 진단이 없어 빈 목록과 그 까닭" },
+      { slug: "high", name: "고등학교 2학년을 고른 모습", who: "학생" },
     ],
   },
 ];

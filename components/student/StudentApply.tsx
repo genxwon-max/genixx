@@ -3,13 +3,14 @@
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense } from "react";
 import { useSession } from "@/lib/authStore";
+import { useCatalogRounds } from "@/lib/catalogRounds";
 import { trackFromGrade } from "@/lib/examCatalog";
-import { resetStudent } from "@/lib/examStore";
 import { useClaimSet } from "@/lib/setStore";
-import { resetWallet, useWallet } from "@/lib/ticketStore";
+import { useWallet } from "@/lib/ticketStore";
 import { ApplyDialog, applyAction, applyHref } from "@/components/exam/ApplyFlow";
 import { CatalogBrowser } from "@/components/exam/ExamCatalog";
 import { Head, WhoNote, cardBox, useSelf } from "./self";
+import TasteButton from "./TasteButton";
 
 /**
  * 진단 접수 (/student/apply) — 분기와 학년을 골라 접수한다.
@@ -38,13 +39,22 @@ export default function StudentApply() {
   /* 보호자가 아이의 접속코드로 들어와 설문만 하는 세션 — 접수는 학생이 한다 */
   const asGuardian = session?.asGuardian === true;
 
+  /* 맛보기 — 접수하지 않고 내 학년 진단의 1셋트를 응시 창으로 풀어 본다. 줄마다 있던 「무료로
+     풀어보기」를 머리로 올렸다(2026-12-02 사용자 요청). 접수 중인 회차가 없으면 가장 최근 회차 */
+  const rounds = useCatalogRounds();
+  const mine = trackFromGrade(self.student?.grade);
+  const tasteRound = rounds.find((r) => r.availability === "open") ?? rounds[0];
+  const taste = tasteRound ? `/exam/session/trial/${tasteRound.id}/${mine ?? "e3"}` : null;
+
   return (
     <>
-      <WhoNote self={self} />
+      {/* 로그인하지 않은 사람에게 「학생 코드로 접속」을 권하는 줄은 걷는다 — 보호자가 아이 화면을 볼 때만 남긴다 */}
+      {self.student && <WhoNote self={self} />}
 
       <Head
         title="진단 접수"
-        lead="분기와 학년을 골라 접수합니다. 응시권이 있으면 유료 진단으로, 없으면 무료 진단으로 접수되고, 접수한 진단은 「내 진단」에서 응시합니다."
+        lead="학교급과 학년을 골라 접수합니다. 응시권이 있으면 유료 진단으로, 없으면 무료 진단으로 접수되고, 접수한 진단은 「내 진단」에서 응시합니다."
+        right={taste && <TasteButton href={taste} />}
       />
 
       {!self.hydrated ? (
@@ -55,23 +65,12 @@ export default function StudentApply() {
         <>
           <CatalogBrowser
             skin="dash"
-            mine={trackFromGrade(self.student?.grade)}
+            mine={mine}
+            gradeChips
+            feeFilter
             actionOf={(round, track) => applyAction(round, track, wallet, asGuardian)}
             onApply={(round, track) => router.replace(applyHref(pathname, round.id, track))}
           />
-
-          <div className="mt-10 flex justify-end border-t border-soft-line pt-5">
-            <button
-              type="button"
-              onClick={() => {
-                resetWallet(self.id);
-                resetStudent(self.id);
-              }}
-              className="rounded-full border border-soft-line bg-white px-4 py-2 text-[12px] font-semibold text-soft-muted transition-colors hover:bg-slate-50"
-            >
-              시연용 초기화
-            </button>
-          </div>
         </>
       )}
 

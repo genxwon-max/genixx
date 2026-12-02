@@ -8,6 +8,7 @@ import ReviewCheck from "@/components/design/screens/ReviewCheck";
 import StandardCodes from "@/components/design/screens/StandardCodes";
 import ChildManage from "@/components/design/screens/ChildManage";
 import ChildDirect from "@/components/design/screens/ChildDirect";
+import StudentApplyTaste from "@/components/design/screens/StudentApplyTaste";
 import "@/app/(admin2)/admin2.css";
 
 /**
@@ -30,6 +31,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "standard-codes": StandardCodes,
   "child-manage": ChildManage,
   "child-direct": ChildDirect,
+  "student-apply-taste": StudentApplyTaste,
 };
 
 export const dynamicParams = false;

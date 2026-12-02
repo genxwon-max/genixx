@@ -61,9 +61,10 @@ export default function DashFrame({
       <aside className="sticky top-0 hidden h-screen w-[4.75rem] shrink-0 flex-col border-r border-soft-line bg-white lg:flex">
         <Link
           href="/"
-          className="flex h-[4rem] items-center justify-center text-[15px] font-extrabold tracking-[0.1em] text-soft-primary"
+          aria-label="모두의재능 홈"
+          className="flex h-[4rem] items-center justify-center text-[15px] font-extrabold tracking-[0.02em] text-soft-primary"
         >
-          GX
+          모재
         </Link>
         <nav aria-label="주 메뉴" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 py-3">
           {menu.map((m) => (

@@ -249,7 +249,7 @@ type CatalogProps = {
  *
  * 회차는 관리자 회차 편성 저장분에서 읽는다(useCatalogRounds). 그리는 일은 CatalogView가 한다.
  */
-export function CatalogBrowser(props: CatalogProps) {
+export function CatalogBrowser(props: CatalogProps & { gradeChips?: boolean; feeFilter?: boolean }) {
   const rounds = useCatalogRounds();
   return <CatalogView rounds={rounds} {...props} />;
 }
@@ -268,19 +268,27 @@ export function CatalogView({
   onApply,
   initial,
   feeFilter = false,
+  gradeChips = false,
 }: CatalogProps & {
   rounds: CatalogRound[];
   /** 처음에 걸어 둘 보기 방식 · 검색어 · 응시료 — 디자인 보기가 「카드로 보기」 · 「찾는 진단 없음」을 주소로 굳힌다 */
-  initial?: { view?: View; query?: string; fee?: FeeFilter };
+  initial?: { view?: View; query?: string; fee?: FeeFilter; other?: string };
   /**
    * 검색 칸 맨 앞에 응시료(전체 · 무료 · 유료) 고르개를 세운다 — 아직은 /design3의 진단 접수 시안만 켠다
    * (2026-11-09 사용자 요청). 끄면 지금 목록 그대로다
    */
   feeFilter?: boolean;
+  /**
+   * 왼쪽 학년 카테고리 대신 검색 칸 맨 위에 「학교급 → 학년」 칩 두 줄을 세운다 — 학생 진단 접수
+   * (/student/apply) 시안(2026-12-02 사용자 요청). 처음에는 내 학년이 골라져 있다
+   */
+  gradeChips?: boolean;
 }) {
   const skin = skins[skinId];
 
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>(gradeChips && mine ? mine : "all");
+  /* 중학교 · 고등학교 칩 — 아직 그 학년 진단이 목록에 없다. 고르면 빈 목록과 그 까닭을 보인다 */
+  const [other, setOther] = useState<string | null>(initial?.other ?? null);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [fee, setFee] = useState<FeeFilter>(initial?.fee ?? "all");
   /* 입력 중인 검색어와 실제로 건 검색어를 가른다 — 한 글자마다 목록이 흔들리면 쪽 번호도 함께 흔들린다 */
@@ -302,6 +310,7 @@ export function CatalogView({
         onApply: () => onApply?.(round, track.id),
       })),
     )
+    .filter(() => other === null)
     .filter((it) => filter === "all" || it.track.id === filter)
     .filter((it) => status === "all" || it.round.availability === status)
     .filter((it) => fee === "all" || (examFee(it.round) === 0) === (fee === "free"))
@@ -323,7 +332,8 @@ export function CatalogView({
   const items = all.slice(offset, offset + size);
 
   const touched = status !== "all" || fee !== "all" || query !== "" || draft !== "";
-  const filterLabel = filter === "all" ? "전체" : trackLabel(filter);
+  const filterLabel =
+    other ?? (filter === "all" ? (gradeChips ? "초등학교 전체" : "전체") : trackLabel(filter));
   const feeLabel = fee === "free" ? "무료" : fee === "paid" ? "유료" : "";
 
   const search = (e: FormEvent) => {
@@ -333,7 +343,8 @@ export function CatalogView({
   };
 
   return (
-    <div className={skin.wrap}>
+    <div className={gradeChips ? "mt-7" : skin.wrap}>
+      {!gradeChips && (
       <GradeCategory
         skin={skin}
         filter={filter}
@@ -343,6 +354,7 @@ export function CatalogView({
         }}
         mine={mine}
       />
+      )}
 
       <div className="min-w-0 flex-1">
         {/* 검색 */}
@@ -352,6 +364,19 @@ export function CatalogView({
           onSubmit={search}
           className={`flex flex-wrap items-end gap-x-3 gap-y-3 px-5 py-4 ${skin.search}`}
         >
+          {gradeChips && (
+            <GradePicker
+              skin={skin}
+              filter={filter}
+              other={other}
+              mine={mine}
+              onPick={(f, o) => {
+                setFilter(f);
+                setOther(o);
+                setPage(1);
+              }}
+            />
+          )}
           {feeFilter && (
             <FeePicker
               skin={skin}
@@ -447,7 +472,11 @@ export function CatalogView({
           />
         </div>
 
-        {view === "list" ? (
+        {other ? (
+          <p className={skin.empty}>
+            {other} 진단은 아직 열리지 않았습니다. 열리면 이 자리에 올라옵니다.
+          </p>
+        ) : view === "list" ? (
           <ListView skin={skin} items={items} total={all.length} offset={offset} />
         ) : items.length === 0 ? (
           <p className={skin.empty}>조건에 맞는 진단이 없습니다.</p>
@@ -553,6 +582,99 @@ function FeePicker({
         })}
       </div>
     </fieldset>
+  );
+}
+
+/* ───────────────────────── 위쪽 학교급 · 학년 칩 ───────────────────────── */
+
+/** 학교급마다 고를 수 있는 학년 — 초등은 목록에 있는 학년(tracks), 중 · 고는 1~3학년 */
+type GradeOpt = { id: TrackId | null; label: string };
+const levelGrades: { level: string; name: string; grades: GradeOpt[] }[] = [
+  { level: "초등", name: "초등학교", grades: tracks.map((t) => ({ id: t.id, label: t.grades })) },
+  { level: "중학", name: "중학교", grades: [1, 2, 3].map((n) => ({ id: null, label: `${n}학년` })) },
+  { level: "고등", name: "고등학교", grades: [1, 2, 3].map((n) => ({ id: null, label: `${n}학년` })) },
+];
+
+function GradePicker({
+  skin,
+  filter,
+  other,
+  mine,
+  onPick,
+}: {
+  skin: Skin;
+  filter: Filter;
+  other: string | null;
+  mine: TrackId | null;
+  /** 초등이면 (학년 또는 전체, null), 중 · 고면 (전체, 「중학교 2학년」) */
+  onPick: (f: Filter, other: string | null) => void;
+}) {
+  const cur = (other && levelGrades.find((l) => other.startsWith(l.name))) || levelGrades[0];
+  const chip = (on: boolean) =>
+    `inline-flex h-9 items-center gap-1.5 border px-3.5 text-[14px] transition-colors ${skin.chip} ${
+      on
+        ? "border-soft-primary bg-soft-primary-soft font-semibold text-soft-primary"
+        : "border-soft-line bg-white text-soft-ink hover:bg-slate-50"
+    }`;
+
+  return (
+    <div className="flex w-full flex-col gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-12 shrink-0 text-[12px] font-bold text-soft-muted">학교급</span>
+        <div aria-label="학교급" className="inline-flex rounded-full border border-soft-line bg-white p-1">
+          {levelGrades.map((l) => {
+            const on = l === cur;
+            return (
+              <button
+                key={l.level}
+                type="button"
+                aria-pressed={on}
+                onClick={() =>
+                  l === levelGrades[0]
+                    ? onPick(mine ?? "all", null)
+                    : onPick("all", `${l.name} ${l.grades[0].label}`)
+                }
+                className={`rounded-full px-4 py-1.5 text-[14px] transition-colors ${
+                  on ? "bg-soft-ink font-semibold text-white" : "text-soft-muted hover:text-soft-ink"
+                }`}
+              >
+                {l.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-12 shrink-0 text-[12px] font-bold text-soft-muted">학년</span>
+        <div className="flex flex-wrap gap-1.5">
+          {cur === levelGrades[0] && (
+            <button type="button" aria-pressed={filter === "all"} onClick={() => onPick("all", null)} className={chip(filter === "all")}>
+              전체
+            </button>
+          )}
+          {cur.grades.map((g) => {
+            const label = `${cur.name} ${g.label}`;
+            const on = g.id ? !other && filter === g.id : other === label;
+            return (
+              <button
+                key={g.label}
+                type="button"
+                aria-pressed={on}
+                onClick={() => (g.id ? onPick(g.id, null) : onPick("all", label))}
+                className={chip(on)}
+              >
+                {g.label}
+                {g.id && g.id === mine && (
+                  <span className="rounded-full bg-soft-primary px-1.5 py-px text-[10.5px] font-bold text-white">
+                    내 학년
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
