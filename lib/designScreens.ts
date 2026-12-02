@@ -78,7 +78,7 @@ export type DesignState = {
  *   design4  2026-11-12 공개 사이트(홈 · 하위 화면 전부)를 공공 교육 포털 모양으로 다시 짠 시안(사용자 요청).
  *            화면은 app/(design)/design4/(site)/ 아래 실제 주소와 같은 자리에 있다(design4Screens)
  *   design5  2026-11-26 문항 출제의 「파일 업로드」 · 「지식 베이스」 수정분만 따로(사용자 요청)
- *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
+ *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제 · 홈에서 학생으로 바로 진단하기(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
  */
 export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8";
 
@@ -1467,6 +1467,23 @@ export const designScreens: DesignScreen[] = [
       { slug: "record", name: "결과가 있는 학생 상세", who: "보호자" },
       { slug: "record/delete", name: "결과가 있는 학생 · 삭제 창", who: "보호자", popup: true, note: "여기서 지우지 않고 「자료 파기 요청」으로 보낸다" },
       { slug: "list", name: "삭제 전 · 학생 목록", who: "보호자" },
+    ],
+  },
+  /* ── 보호자 홈에서 학생으로 바로 진단하기 — 접속코드를 다시 적지 않고 아이의 시험 화면을 연다(2026-12-02 사용자 요청) ── */
+  {
+    id: "child-direct",
+    area: "design8",
+    zone: "my",
+    name: "보호자 홈 · 학생으로 바로 진단하기",
+    wbs: "ACC-03",
+    real: "/my",
+    base: "/my",
+    states: [
+      { slug: "", name: "보호자 홈 · 「진단하기」 칸", who: "보호자", note: "학생 줄마다 「진단하기」. 결제한 진단이 있는 아이는 파란 단추" },
+      { slug: "confirm", name: "학생으로 진단할까요? 확인 창", who: "보호자", popup: true, note: "아이가 직접 푼다 · 언제든 돌아온다 · 결과와 개인정보는 안 보인다" },
+      { slug: "student", name: "보호자가 연 학생 화면", who: "학생", note: "위에 노란 띠와 「보호자 화면으로」. 과목마다 「진단 시작」" },
+      { slug: "back", name: "보호자 화면으로 돌아온 뒤", who: "보호자", note: "초록 띠" },
+      { slug: "nopay", name: "결제한 진단이 없는 아이", who: "보호자", popup: true, note: "학생 화면을 열지 않고 결제로 보낸다" },
     ],
   },
 ];

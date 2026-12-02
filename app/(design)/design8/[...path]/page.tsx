@@ -7,6 +7,7 @@ import { AuthoringDates, BankDates } from "@/components/design/screens/ItemDates
 import ReviewCheck from "@/components/design/screens/ReviewCheck";
 import StandardCodes from "@/components/design/screens/StandardCodes";
 import ChildManage from "@/components/design/screens/ChildManage";
+import ChildDirect from "@/components/design/screens/ChildDirect";
 import "@/app/(admin2)/admin2.css";
 
 /**
@@ -28,6 +29,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "bank-dates": BankDates,
   "standard-codes": StandardCodes,
   "child-manage": ChildManage,
+  "child-direct": ChildDirect,
 };
 
 export const dynamicParams = false;
