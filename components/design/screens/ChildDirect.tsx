@@ -21,7 +21,7 @@ import DashFrame from "../DashFrame";
  * · 보호자가 등록한 아이에게만 단추가 있다. 확인 창에서 「시험은 아이가 직접」을 한 번 더 말한다.
  * · 학생 화면 위에 「보호자가 연 화면」 띠를 두고, 거기서 언제든 보호자 화면으로 돌아온다.
  *   접속코드로 들어온 학생 화면과 같은 권한이다 — 결과 · 개인정보 화면은 열리지 않는다.
- * · 결제한 진단이 없는 아이는 학생 화면을 열지 않고 결제로 보낸다. 빈 학생 화면만 보이면
+ * · 접수한 진단이 없는 아이는 「진단을 먼저 접수해야 합니다」 창에서 진단 접수(무료)로 보낸다. 빈 학생 화면만 보이면
  *   보호자는 무엇이 빠졌는지 모른다.
  *
  * 학생 · 진단 · 과목 카드의 값은 예시다.
@@ -61,7 +61,7 @@ const seojun: Kid = {
   grade: "초등 2학년",
   code: "R3QW8NB5",
   subjects: ["—", "—", "—"],
-  phase: "결제 전",
+  phase: "접수 전",
 };
 const kids = [haneul, seojun];
 
@@ -147,7 +147,7 @@ function ParentHomeTable({ back }: { back?: boolean }) {
                   </td>
                 ))}
                 <td className={`${listTd} font-semibold text-slate-500`}>{k.phase}</td>
-                {/* 새 칸 — 이 아이의 학생 화면을 바로 연다. 결제한 진단이 없으면 결제로 안내한다 */}
+                {/* 새 칸 — 이 아이의 학생 화면을 바로 연다. 접수한 진단이 없으면 진단 접수로 안내한다 */}
                 <td className={listTd}>
                   <Link
                     href={to(k.diag ? "confirm" : "nopay")}
@@ -280,17 +280,17 @@ export default function ChildDirect({ state }: { state: string }) {
 
       {state === "nopay" && (
         <ConfirmDialog
-          title="결제한 진단이 없습니다"
-          confirmLabel="결제하러 가기"
+          title="진단을 먼저 접수해야 합니다"
+          confirmLabel="진단 접수하러 가기"
           cancelLabel="닫기"
           body={
             <>
-              <b className="text-soft-ink">{seojun.name}</b> 학생은 아직 결제한 진단이 없어 볼 시험이
-              없습니다. 진단을 결제하면 바로 「진단하기」로 시작할 수 있습니다.
+              <b className="text-soft-ink">{seojun.name}</b> 학생은 아직 접수한 진단이 없어 볼 시험이
+              없습니다. 진단 접수에서 무료 진단을 접수하면 바로 시작할 수 있습니다.
             </>
           }
           onCancel={() => router.push(to())}
-          onConfirm={() => router.push("/my/payments/checkout")}
+          onConfirm={() => router.push("/design8/student/apply/free")}
         />
       )}
     </DashFrame>
