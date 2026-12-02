@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { examFee, type CatalogRound } from "@/lib/catalogRounds";
-import { via2 } from "@/lib/designScreens";
+import { designLinks, via2 } from "@/lib/designScreens";
+import ConfirmDialog from "@/components/account/ConfirmDialog";
 import { applyAction, type ApplyAction } from "@/components/exam/ApplyFlow";
 import { CatalogView, type FeeFilter } from "@/components/exam/ExamCatalog";
 import { Head } from "@/components/student/self";
@@ -44,8 +45,11 @@ const rounds: CatalogRound[] = [
   flowRound("2025-3"),
 ];
 
+const to = designLinks("student-apply-taste");
+
 const initialOf: Record<string, { fee?: FeeFilter; other?: string }> = {
   "": {},
+  pay: {},
   free: { fee: "free" },
   middle: { other: "중학교 1학년" },
   high: { other: "고등학교 2학년" },
@@ -77,10 +81,31 @@ export default function StudentApplyTaste({ state }: { state: string }) {
         actionOf={(round, track) =>
           toDesign2(inDesign(applyAction(round, track, flowWallets.ticket, false), round, track))
         }
+        /* 무료는 지금처럼 접수 창, 유료는 「결제가 필요한 진단입니다」 — 보호자가 연 학생 화면에서는
+           응시권 대신 결제로 보낸다(2026-12-02 사용자 요청) */
         onApply={(round) =>
-          router.push(via2(`/design/student/apply/${examFee(round) === 0 ? "confirm/free" : "confirm"}`))
+          examFee(round) === 0
+            ? router.push(via2("/design/student/apply/confirm/free"))
+            : router.push(to("pay"))
         }
       />
+
+      {state === "pay" && (
+        <ConfirmDialog
+          title="결제가 필요한 진단입니다"
+          confirmLabel="결제하러 가기"
+          cancelLabel="닫기"
+          body={
+            <>
+              이 진단은 유료입니다. 보호자가 결제를 마치면{" "}
+              <b className="text-soft-ink">{flowStudent.name}</b> 학생 앞으로 바로 접수됩니다. 학생은
+              이미 정해져 있어 결제 화면에서 다시 고르지 않습니다.
+            </>
+          }
+          onCancel={() => router.push(to())}
+          onConfirm={() => router.push("/design8/my/payments/checkout")}
+        />
+      )}
     </DashFrame>
   );
 }

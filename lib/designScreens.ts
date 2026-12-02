@@ -1500,6 +1500,21 @@ export const designScreens: DesignScreen[] = [
       { slug: "free", name: "응시료 · 무료만", who: "학생" },
       { slug: "middle", name: "중학교 1학년을 고른 모습", who: "학생", note: "아직 열린 진단이 없어 빈 목록과 그 까닭" },
       { slug: "high", name: "고등학교 2학년을 고른 모습", who: "학생" },
+      { slug: "pay", name: "유료 진단 접수하기 · 결제가 필요한 진단입니다", who: "보호자가 연 학생 화면", popup: true, note: "「결제하러 가기」 → 학생 선택을 건너뛴 결제" },
+    ],
+  },
+  /* ── 결제 · 학생 선택 건너뛰기 — 학생 화면의 유료 진단 「접수하기」에서 들어온다(2026-12-02 사용자 요청) ── */
+  {
+    id: "pay-direct",
+    area: "design8",
+    zone: "my",
+    name: "결제 · 학생 선택 건너뛰기",
+    wbs: "PAY-03",
+    real: "/my/payments/checkout?students=…",
+    base: "/my/payments/checkout",
+    states: [
+      { slug: "", name: "상품 · 결제 — 학생과 진단이 정해진 채", who: "보호자", note: "단계 표시 ①에 학생 이름 · 「학생 바꾸기」 · 진단 미리 골라 둠" },
+      { slug: "done", name: "결제 완료 · 접수 완료", who: "보호자", note: "「학생으로 진단하러 가기」" },
     ],
   },
 ];
