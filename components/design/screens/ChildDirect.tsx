@@ -73,13 +73,30 @@ const pill =
 function ParentHomeTable({ back }: { back?: boolean }) {
   return (
     <>
-      <header className="mb-7">
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-soft-ink sm:text-[30px]">
-          김지은님, 안녕하세요
-        </h1>
-        <p className="mt-2 text-[14px] text-soft-muted">
-          아이 줄의 「진단하기」를 누르면 접속코드를 적지 않고 그 아이의 시험 화면으로 들어갑니다.
-        </p>
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-soft-ink sm:text-[30px]">
+            김지은님, 안녕하세요
+          </h1>
+          <p className="mt-2 text-[14px] text-soft-muted">
+            아이 줄의 「진단하기」를 누르면 접속코드를 적지 않고 그 아이의 시험 화면으로 들어갑니다.
+          </p>
+        </div>
+        {/* 학생 추가 — 한 명씩 · 여러 명을 명단으로. 실제 화면(/my/children/new · /bulk)으로 간다 */}
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/my/children/bulk"
+            className="inline-flex h-11 items-center rounded-full border border-soft-line bg-white px-5 text-[14px] font-semibold text-soft-ink transition-colors hover:bg-slate-50"
+          >
+            학생 일괄 등록
+          </Link>
+          <Link
+            href="/my/children/new"
+            className="inline-flex h-11 items-center rounded-full bg-soft-primary px-5 text-[14px] font-semibold text-white transition-colors hover:bg-soft-primary-dark"
+          >
+            ＋ 학생 등록
+          </Link>
+        </div>
       </header>
 
       {back && (
