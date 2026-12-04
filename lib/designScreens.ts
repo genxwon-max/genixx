@@ -1484,7 +1484,6 @@ export const designScreens: DesignScreen[] = [
       { slug: "", name: "보호자 홈 · 「진단하기」 칸", who: "보호자", note: "학생 줄마다 「진단하기」. 결제한 진단이 있는 아이는 파란 단추" },
       { slug: "confirm", name: "학생으로 진단할까요? 확인 창", who: "보호자", popup: true, note: "아이가 직접 푼다 · 언제든 돌아온다 · 결과와 개인정보는 안 보인다" },
       { slug: "student", name: "보호자가 연 학생 화면", who: "학생", note: "위에 노란 띠와 「보호자 화면으로」. 과목마다 「진단 시작」" },
-      { slug: "back", name: "보호자 화면으로 돌아온 뒤", who: "보호자", note: "초록 띠" },
       { slug: "nopay", name: "접수한 진단이 없는 아이", who: "보호자", popup: true, note: "「진단을 먼저 접수해야 합니다」 → 진단 접수(무료)로 보낸다" },
     ],
   },

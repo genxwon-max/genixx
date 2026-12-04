@@ -70,7 +70,7 @@ const pill =
 
 /* ───────────────────────── 보호자 홈 ───────────────────────── */
 
-export function ParentHomeTable({ back }: { back?: boolean }) {
+export function ParentHomeTable() {
   return (
     <>
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
@@ -98,15 +98,6 @@ export function ParentHomeTable({ back }: { back?: boolean }) {
           </Link>
         </div>
       </header>
-
-      {back && (
-        <p
-          role="status"
-          className="mb-4 rounded-[12px] border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-[14px] font-semibold text-emerald-700"
-        >
-          김하늘 학생 화면을 닫고 보호자 화면으로 돌아왔습니다.
-        </p>
-      )}
 
       <h2 className="mb-3 text-[17px] font-bold text-soft-ink">등록 학생 {kids.length}명</h2>
       <div className={`${card} overflow-x-auto`}>
@@ -193,7 +184,7 @@ function StudentView() {
           주세요.
         </p>
         <Link
-          href={to("back")}
+          href={to()}
           className={`${pill} border border-amber-300 bg-white text-amber-900 hover:bg-amber-100`}
         >
           보호자 화면으로
@@ -254,7 +245,7 @@ export default function ChildDirect({ state }: { state: string }) {
   return (
     <DashFrame who="parent" at="/my" unread={0} bellHref={to()}>
       <div className="mx-auto w-full max-w-[64rem]">
-        <ParentHomeTable back={state === "back"} />
+        <ParentHomeTable />
       </div>
 
       {state === "confirm" && (
