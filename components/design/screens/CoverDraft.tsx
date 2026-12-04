@@ -49,7 +49,7 @@ export default function CoverDraft({ subject }: { subject: SubjectId | null }) {
               </p>
 
               <p className="mt-9 border-b border-exam-text/25 pb-3 text-center text-[15px] text-exam-text md:text-[17px]">
-                {NAME}
+                <span className="text-exam-text/60">(진단평가명)</span> {NAME}
               </p>
 
               <h1 className="mt-5 text-center text-[40px] font-bold tracking-[0.22em] text-exam-text md:text-[56px]">
