@@ -455,7 +455,7 @@ function AssignDialog({
         role="dialog"
         aria-modal="true"
         aria-label="채점자 배정"
-        className="a2-panel flex w-full max-w-lg flex-col"
+        className="a2-panel flex w-full max-w-xl flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="a2-panel-head">
@@ -610,7 +610,7 @@ function GradeDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
-      <div role="dialog" aria-modal="true" aria-label="채점하기" className="a2-panel flex h-[40rem] max-h-[94vh] w-[52rem] max-w-full flex-col">
+      <div role="dialog" aria-modal="true" aria-label="채점하기" className="a2-panel flex h-[44rem] max-h-[94vh] w-[60rem] max-w-full flex-col">
         {/*
           크기를 정해 둔다(2026-12-04 요청) — 답이 짧든 길든(서술형 최대 200자) 창이 같은 자리 · 같은 크기라
           점수 단추가 문항마다 움직이지 않는다. 넘치는 발문만 가운데 칸 안에서 굴린다.
@@ -744,7 +744,7 @@ function WhyDialog({
         role="dialog"
         aria-modal="true"
         aria-label="근거 보기"
-        className="a2-panel flex max-h-[90vh] w-full max-w-2xl flex-col"
+        className="a2-panel flex max-h-[90vh] w-full max-w-3xl flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="a2-panel-head">

@@ -236,11 +236,14 @@ export default function ConsoleFrame({
 export function ConsoleDialog({
   title,
   wide = false,
+  width,
   children,
   actions,
 }: {
   title: string;
   wide?: boolean;
+  /** 창 폭을 따로 정할 때(design9은 창을 조금 크게 쓴다) — 주면 wide보다 앞선다 */
+  width?: string;
   children: React.ReactNode;
   actions: React.ReactNode;
 }) {
@@ -250,7 +253,7 @@ export function ConsoleDialog({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`a2-panel w-full p-5 shadow-[var(--a2-shadow)] ${wide ? "max-w-[34rem]" : "max-w-[26rem]"}`}
+        className={`a2-panel w-full p-5 shadow-[var(--a2-shadow)] ${width ?? (wide ? "max-w-[34rem]" : "max-w-[26rem]")}`}
       >
         <h2 className="a2-h">{title}</h2>
         <div className="mt-2 a2-t-sm leading-[1.6] text-(--a2-ink-2)">{children}</div>

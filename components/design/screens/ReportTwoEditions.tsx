@@ -431,7 +431,7 @@ function ScheduleDialog({ onClose, onSave }: { onClose: () => void; onSave: () =
         role="dialog"
         aria-modal="true"
         aria-label="발행 일정 바꾸기"
-        className="a2-panel flex max-h-[90vh] w-full max-w-2xl flex-col"
+        className="a2-panel flex max-h-[90vh] w-full max-w-3xl flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="a2-panel-head">
@@ -549,7 +549,7 @@ function Detail({ slug }: { slug: string }) {
             role="dialog"
             aria-modal="true"
             aria-label="정밀본 지금 발행"
-            className="a2-panel w-full max-w-md p-5"
+            className="a2-panel w-full max-w-xl p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="a2-title">정밀본을 지금 발행할까요?</h2>

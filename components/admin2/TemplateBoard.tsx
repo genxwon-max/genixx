@@ -300,7 +300,10 @@ export function AddSlotDialog({
   start,
   onSubmit,
   onClose,
+  width = "max-w-[34rem]",
 }: {
+  /** 창 폭 — 디자인 보기가 크게 그릴 때만 넘긴다 */
+  width?: string;
   /** 처음부터 적혀 있는 값 — 디자인 보기가 다 적은 모습을 그릴 때만 넘긴다 */
   start?: Partial<SlotSpec>;
   /**
@@ -327,7 +330,7 @@ export function AddSlotDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="a2-add-slot"
-        className="a2-panel w-full max-w-[34rem]"
+        className={`a2-panel w-full ${width}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-(--a2-line) px-5 py-3.5">

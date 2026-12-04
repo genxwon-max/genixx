@@ -501,6 +501,7 @@ function Cells({ state }: { state: string }) {
       {state === "reset" && (
         <ConsoleDialog
           title={`칸 ${chosen.length}개를 기본 문구로 되돌릴까요?`}
+          width="max-w-xl"
           actions={
             <>
               <button type="button" className="a2-btn" onClick={() => router.push(to())}>
@@ -721,7 +722,7 @@ function Types({ state, types }: { state: string; types: TypeRow[] }) {
         />
       )}
       {id === "add" && (
-        <AddSlotDialog onSubmit={() => null} onClose={() => router.push(to("types"))} />
+        <AddSlotDialog width="max-w-2xl" onSubmit={() => null} onClose={() => router.push(to("types"))} />
       )}
     </>
   );
@@ -748,7 +749,7 @@ function EditTypeDialog({
         role="dialog"
         aria-modal="true"
         aria-label="항목 수정"
-        className="a2-panel w-full max-w-[34rem]"
+        className="a2-panel w-full max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-(--a2-line) px-5 py-3.5">
@@ -816,7 +817,7 @@ function DeleteTypeDialog({
   return (
     <ConsoleDialog
       title={`「${t.label}」 항목을 삭제할까요?`}
-      wide
+      width="max-w-2xl"
       actions={
         <>
           <button type="button" className="a2-btn" onClick={onClose}>
