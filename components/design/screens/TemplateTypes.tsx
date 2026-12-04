@@ -27,7 +27,7 @@ import { inPeriod, periodOptions } from "./pilotRows";
  *
  * 지금 화면(/design/admin2/reports/templates)과 다른 것
  *   항목 관리   「항목 관리」 화면을 새로 둔다. 항목(유형 판정 · 강하게 나타난 축 · … · 운영자가 더한 항목)
- *               마다 리포트 제목 · 나눠 쓰기 · 칸 수 · 채운 칸 · 조립 규칙을 한 줄로 보고, 줄 끝의
+ *               마다 리포트 제목 · 문구 나누는 기준 · 작성한 문구 · 조립 규칙을 한 줄로 보고, 줄 끝의
  *               「수정」 · 「삭제」로 고치고 지운다. 예전에는 더한 항목만 그 칸의 상세에서 지울 수 있었다
  *   목록        상태 탭(전체 · 빈 칸 · 수정됨 · 기본 문구)과 개수, 거르개에 발현 밴드 · 수정일,
  *               칸에 「생성일자」 · 「수정일자」(고친 사람은 싣지 않는다), 줄을 골라 「기본 문구로 되돌리기」
@@ -195,6 +195,14 @@ const gradeShort = (g: TemplateGrade) => templateGrades.find((x) => x.id === g)?
 const axisLabel = (id: string) => axes.find((a) => a.id === id)?.label ?? id;
 
 /** 「2026-10-12 14:10」을 두 줄로 */
+/** 문구 나누는 기준 — 학년별 1개 · 재능 축별 · 발현 밴드별 · 재능 축 × 발현 밴드 */
+function splitLabel(t: { byAxis: boolean; byBand: boolean }) {
+  if (t.byAxis && t.byBand) return "재능 축 × 발현 밴드";
+  if (t.byAxis) return "재능 축별";
+  if (t.byBand) return "발현 밴드별";
+  return "학년별 1개";
+}
+
 function When({ at }: { at: string | null }) {
   if (!at) return <span className="text-(--a2-ink-4)">—</span>;
   return <span className="a2-mono a2-t-xs text-(--a2-ink-2)">{at}</span>;
@@ -578,24 +586,21 @@ function Types({ state, types }: { state: string; types: TypeRow[] }) {
     },
     {
       key: "split",
-      head: "나눠 쓰기",
-      width: "8rem",
+      head: "문구 나누는 기준",
+      width: "11rem",
       nowrap: true,
-      value: (t) => [t.byAxis && "축", t.byBand && "밴드"].filter(Boolean).join(" · ") || "한 칸",
-      cell: (t) => (
-        <span className="inline-flex gap-1">
-          {t.byAxis && <Tag>축마다</Tag>}
-          {t.byBand && <Tag>밴드마다</Tag>}
-          {!t.byAxis && !t.byBand && (
-            <span className="a2-t-sm text-(--a2-ink-4)">학년마다 한 칸</span>
-          )}
-        </span>
-      ),
+      value: (t) => splitLabel(t),
+      cell: (t) =>
+        t.byAxis || t.byBand ? (
+          <Tag>{splitLabel(t)}</Tag>
+        ) : (
+          <span className="a2-t-sm text-(--a2-ink-4)">학년별 1개</span>
+        ),
     },
     {
       key: "cells",
-      head: "채운 칸",
-      width: "6rem",
+      head: "작성한 문구",
+      width: "6.5rem",
       nowrap: true,
       value: (t) => `${countOf(t).filled}/${countOf(t).total}`,
       sort: (t) => countOf(t).filled / countOf(t).total,
@@ -696,7 +701,7 @@ function Types({ state, types }: { state: string; types: TypeRow[] }) {
       />
 
       <p className="border-t border-(--a2-line) px-4 py-2.5 a2-t-xs text-(--a2-ink-4)">
-        차례는 리포트에 문단이 서는 차례입니다. 나눠 쓰기는 만든 뒤에 바꿀 수 없습니다 — 바꾸려면
+        차례는 리포트에 문단이 서는 차례입니다. 문구 나누는 기준은 만든 뒤에 바꿀 수 없습니다 — 바꾸려면
         지우고 다시 만듭니다.
       </p>
 
@@ -772,11 +777,9 @@ function EditTypeDialog({
               onChange={(e) => setGuide(e.target.value)}
             />
           </FormRow>
-          <FormRow label="나눠 쓰기" hint="만든 뒤에는 바꿀 수 없습니다.">
+          <FormRow label="문구 나누는 기준" hint="만든 뒤에는 바꿀 수 없습니다.">
             <span className="a2-t-sm text-(--a2-ink-3)">
-              {[t.byAxis && "재능 축마다", t.byBand && "발현 밴드마다"]
-                .filter(Boolean)
-                .join(" · ") || "학년마다 한 칸"}
+              {splitLabel(t)}
             </span>
           </FormRow>
         </div>
