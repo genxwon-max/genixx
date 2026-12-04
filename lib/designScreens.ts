@@ -81,8 +81,9 @@ export type DesignState = {
  *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제 · 홈에서 학생으로 바로 진단하기, 진단 접수의 맛보기 · 학교급 → 학년 칩(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
  *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
+ *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1633,6 +1634,35 @@ export const designScreens: DesignScreen[] = [
       { slug: "essay", name: "서술형 · 새 답 칸(글)", who: "학생 · 유료", note: "첫 물음(다른 보기)은 객관식에만" },
       { slug: "blank", name: "답하지 않은 문항", who: "학생 · 유료", note: "「이 답」이 없어 새 답 칸만" },
       { slug: "done", name: "해석까지 낸 뒤", who: "학생 · 유료" },
+    ],
+  },
+  /* ── design10 — 문항마다 「음성 입력」 켜고 끄기(2026-12-04 요청) ── */
+  {
+    id: "item-voice",
+    area: "design10",
+    zone: "admin2",
+    name: "문항 출제 상세 · 문항마다 음성 입력",
+    wbs: "ITM-02",
+    real: "/admin2/items/[문항]",
+    base: "/admin2/items/voice",
+    states: [
+      { slug: "", name: "단일 문항 · 음성 입력 끔", who: "출제자", note: "분류 맨 아래 「음성 입력」 줄 · 체크 하나" },
+      { slug: "on", name: "단일 문항 · 음성 입력 켬", who: "출제자", note: "체크하면 CBT의 글 칸에 「음성 입력」 단추가 선다" },
+      { slug: "set", name: "세트 · 문항 목록의 「음성 입력」 칸", who: "출제자", note: "문항마다 체크 — 3번 · 4번 켬 · 객관식(1번 · 2번)은 「—」" },
+      { slug: "set/q3", name: "세트 · 3번 문항 상세(단답형)", who: "출제자", note: "들어간 문항에도 같은 「음성 입력」 줄 · 켬" },
+    ],
+  },
+  {
+    id: "cbt-voice",
+    area: "design10",
+    zone: "exam",
+    name: "CBT · 문항마다 음성 입력",
+    wbs: "EXM-03",
+    real: "/exam/session/paid",
+    base: "/exam/session/paid/voice",
+    states: [
+      { slug: "", name: "음성 입력을 켠 문항", who: "학생", note: "빈칸 옆 · 쓰는 칸 아래 단추가 같은 크기 · 누르면 「■ 멈추기」 · 「다음」을 누르면 저절로 마침" },
+      { slug: "off", name: "음성 입력을 끈 문항", who: "학생", note: "「음성 입력」 단추가 서지 않는다" },
     ],
   },
 ];

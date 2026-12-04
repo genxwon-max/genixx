@@ -73,7 +73,7 @@ import { useWallet } from "@/lib/ticketStore";
 import ExamCover from "./ExamCover";
 import ExamPrecheck from "./ExamPrecheck";
 import { ItemWatermark, watermarkOf } from "./ExamWatermark";
-import { addSpoken, DictateBar, DictateButton, ImageAnswer, ListenClip } from "./AnswerMedia";
+import { addSpoken, DictateBar, DictateButton, DictateOn, ImageAnswer, ListenClip } from "./AnswerMedia";
 import MatchAnswer, { type MatchPick } from "./MatchAnswer";
 import {
   askExamExit,
@@ -2455,7 +2455,16 @@ export function ScreenColumn({
  * 「○ 차이점 : (    )」), 긴 글 칸, 사진을 올리는 칸. 글로 쓰는 칸(짧은 칸 · 쓰는 칸 · 긴 글
  * 칸)에는 음성 입력이 붙는다 — 말한 것을 글로 받아 적어 그 칸에 잇는다.
  */
-export function QuestionBody({
+export function QuestionBody(props: Parameters<typeof QuestionBodyInner>[0]) {
+  /* 문항 출제에서 음성 입력을 끈 문항은 글 칸에 「음성 입력」 단추를 세우지 않는다 */
+  return (
+    <DictateOn value={props.q.dictate ?? true}>
+      <QuestionBodyInner {...props} />
+    </DictateOn>
+  );
+}
+
+function QuestionBodyInner({
   q,
   num,
   value,

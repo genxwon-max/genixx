@@ -114,7 +114,12 @@ export function QuestionList({
   onRemove,
   onAdd,
   max,
+  extra,
+  onChange,
 }: {
+  /** 디자인 보기만 — 관리 칸 앞에 한 칸 더(QuestionExtra.cell) */
+  extra?: QuestionExtra;
+  onChange?: (k: number, next: Question) => void;
   questions: Question[];
   disabled: boolean;
   onOpen: (id: string) => void;
@@ -142,6 +147,11 @@ export function QuestionList({
                 난이도
               </th>
               <th>발문</th>
+              {extra && (
+                <th className="a2-nowrap" style={{ width: extra.width }}>
+                  {extra.head}
+                </th>
+              )}
               <th className="a2-nowrap" style={{ width: "9rem" }}>
                 관리
               </th>
@@ -185,6 +195,11 @@ export function QuestionList({
                       <span className="text-(--a2-ink-4)">미작성</span>
                     )}
                   </td>
+                  {extra && (
+                    <td className="a2-nowrap">
+                      {extra.cell({ q, k, disabled, onChange: (next) => onChange?.(k, next) })}
+                    </td>
+                  )}
                   <td className="a2-nowrap">
                     <span className="flex gap-1">
                       <button
@@ -293,6 +308,17 @@ const Danger = ({ children }: { children: React.ReactNode }) => (
   <span style={{ color: toneColor.danger }}>{children}</span>
 );
 
+/**
+ * 문항마다 더 세울 칸 — 디자인 보기(/design10 「음성 사용」)만 넘긴다. 실제 화면은 넘기지 않는다.
+ * row는 문항 상세의 분류 맨 아래 줄, cell은 세트 문항 목록의 한 칸이다.
+ */
+export type QuestionExtra = {
+  head: string;
+  width?: string;
+  row: (p: { q: Question; disabled: boolean; onChange: (next: Question) => void }) => React.ReactNode;
+  cell: (p: { q: Question; k: number; disabled: boolean; onChange: (next: Question) => void }) => React.ReactNode;
+};
+
 /** 성취기준 코드 칸을 바꿔 세우는 것이 받는 값 */
 export type StandardFieldProps = {
   q: Question;
@@ -326,8 +352,11 @@ export function QuestionClassRows({
   ncic = true,
   standards = [],
   standardField,
+  extra,
   onChange,
 }: {
+  /** 디자인 보기만 — 분류 맨 아래에 세울 줄(QuestionExtra.row) */
+  extra?: QuestionExtra;
   q: Question;
   /** 성취기준 코드가 맞는지는 학년을 알아야 본다. 학년은 세트가 통째로 쥐고 있다 */
   band: GradeBand;
@@ -641,6 +670,7 @@ export function QuestionClassRows({
           }}
         />
       )}
+      {extra?.row({ q, disabled, onChange })}
     </>
   );
 }

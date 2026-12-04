@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  createContext,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -155,7 +157,20 @@ const speechError = (code: string) => {
 /** 지금 듣고 있는 칸을 멈추는 손잡이 — 마이크는 하나라 한 번에 한 칸만 듣는다 */
 let stopActive: (() => void) | null = null;
 
+/**
+ * 듣고 있는 음성 입력을 멈추고 마친다 — 「다음」 · 「이전」 · 문항 이동판이 화면을 넘기기 전에 부른다.
+ * 멈춘 때까지 말한 것은 그대로 답 칸에 들어간다(그만 듣기만 한다 — 버리지 않는다).
+ */
+export const finishDictation = () => stopActive?.();
+
 const subscribeNever = () => () => {};
+
+/**
+ * 이 문항에 음성 입력을 세우는가 — 문항 출제에서 문항마다 「음성 입력」을 체크한다(2026-12-04 요청).
+ * 꺼 두면 그 문항의 글 칸에 「음성 입력」 단추가 서지 않는다. 부르는 쪽이 감싸지 않으면 켠 것으로 본다.
+ */
+const DictateContext = createContext(true);
+export const DictateOn = DictateContext.Provider;
 
 /** 이미 쓴 글 뒤에 말한 것을 잇는다 */
 export const addSpoken = (written: string, spoken: string) =>
@@ -168,16 +183,24 @@ export const addSpoken = (written: string, spoken: string) =>
  * 받아 적힌 글은 아이가 그대로 고칠 수 있다. 말이 한 마디 끝날 때마다 onText로 넘긴다.
  *
  * 음성 인식이 없는 브라우저(파이어폭스)에서는 supported가 false다 — 단추를 세우지 않는다.
+ * 출제에서 음성 입력을 끈 문항(DictateOn false)도 단추를 세우지 않는다.
+ *
+ * 「멈추기」를 누르지 않고 다음 문항으로 넘어가도 저절로 멈추고 마친다 — 칸이 내려갈 때 그만
+ * 듣되(stop) 버리지는 않아(abort가 아니다), 그때까지 말한 것이 답 칸에 들어간다.
  */
 export function useDictation(onText: (text: string) => void) {
-  const supported = useSyncExternalStore(
+  const enabled = useContext(DictateContext);
+  const canListen = useSyncExternalStore(
     subscribeNever,
     () => recognizerOf() !== null,
     () => false,
   );
+  const supported = enabled && canListen;
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState("");
+  /** 한 번 듣고 멈췄다 — 「음성 입력을 마쳤습니다」 */
+  const [finished, setFinished] = useState(false);
   const rec = useRef<Recognizer | null>(null);
   /* 듣는 동안에도 답이 바뀐다 — 받아 적을 때는 맨 마지막 것에 잇는다 */
   const latest = useRef(onText);
@@ -185,8 +208,8 @@ export function useDictation(onText: (text: string) => void) {
     latest.current = onText;
   });
 
-  /* 다른 문항으로 넘어가면 그만 듣는다 */
-  useEffect(() => () => rec.current?.abort(), []);
+  /* 다른 문항으로 넘어가면 그만 듣고 마친다 — 말한 것은 버리지 않는다 */
+  useEffect(() => () => rec.current?.stop(), []);
 
   const start = () => {
     const Ctor = recognizerOf();
@@ -217,6 +240,7 @@ export function useDictation(onText: (text: string) => void) {
       if (stopActive === halt) stopActive = null;
       setListening(false);
       setInterim("");
+      setFinished(true);
     };
     try {
       r.start();
@@ -227,6 +251,7 @@ export function useDictation(onText: (text: string) => void) {
     rec.current = r;
     stopActive = halt;
     setError("");
+    setFinished(false);
     setListening(true);
   };
 
@@ -235,8 +260,44 @@ export function useDictation(onText: (text: string) => void) {
     listening,
     interim,
     error,
+    finished,
     toggle: () => (listening ? rec.current?.stop() : start()),
   };
+}
+
+/**
+ * 음성 입력 단추 — 긴 글 칸 아래(DictateBar)와 문장 안 빈칸 옆(DictateButton)이 **같은 크기**다
+ * (2026-12-04 요청). 녹음 단추처럼 움직인다 — 「음성 입력」을 누르면 붉은 「■ 멈추기」가 되고,
+ * 멈추면 다시 「음성 입력」으로 돌아온다.
+ */
+const btnMic =
+  "inline-flex h-7 shrink-0 cursor-pointer select-none items-center justify-center gap-1 whitespace-nowrap rounded-[2px] border px-2.5 align-middle text-[12px] font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-exam-text";
+const micIdle = `${btnMic} border-exam-line bg-white text-exam-text hover:border-exam-muted hover:bg-exam-raised`;
+const micOn = `${btnMic} border-rose-600 bg-rose-600 text-white hover:bg-rose-700`;
+
+function MicButton({
+  d,
+  label,
+  keepFocus = false,
+}: {
+  d: ReturnType<typeof useDictation>;
+  label?: string;
+  /** 문장 안 빈칸 옆 단추 — 누르는 순간 빈칸의 초점을 빼앗지 않는다(어느 빈칸에 받아 적는지가 그 초점이다) */
+  keepFocus?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={d.toggle}
+      onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
+      aria-pressed={d.listening}
+      aria-label={`${label ? `${label} ` : ""}${d.listening ? "음성 입력 멈추기" : "음성 입력"}`}
+      className={d.listening ? micOn : micIdle}
+    >
+      {d.listening ? <StopIcon className="h-3.5 w-3.5" /> : <MicIcon className="h-3.5 w-3.5" />}
+      {d.listening ? "멈추기" : "음성 입력"}
+    </button>
+  );
 }
 
 /**
@@ -253,24 +314,18 @@ export function DictateBar({
   return (
     <div className="relative z-20 mt-2 font-sans">
       <div className="flex items-center gap-3">
-        {d.supported && (
-          <button
-            type="button"
-            onClick={d.toggle}
-            aria-pressed={d.listening}
-            className={d.listening ? btnInk : btnLine}
-          >
-            {d.listening ? <StopIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
-            {d.listening ? "음성 입력 끝내기" : "음성 입력"}
-          </button>
-        )}
+        {d.supported && <MicButton d={d} />}
         {d.listening ? (
           <p role="status" className="flex min-w-0 items-center gap-2 text-[12px] text-exam-muted">
             <span aria-hidden className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-600" />
-            <span className="truncate">{d.interim || "듣고 있습니다. 말하면 글로 입력됩니다."}</span>
+            <span className="truncate">{d.interim || "음성 입력 중입니다. 말하면 글로 입력됩니다."}</span>
           </p>
         ) : (
-          d.supported && <p className={`min-w-0 ${note}`}>말로 답하면 글로 입력됩니다.</p>
+          d.supported && (
+            <p role="status" className={`min-w-0 ${note}`}>
+              {d.finished ? "음성 입력을 마쳤습니다. 입력된 글은 고칠 수 있습니다." : "말로 답하면 글로 입력됩니다."}
+            </p>
+          )
         )}
         <p className="ml-auto shrink-0 text-[12px] tabular-nums text-exam-muted">{children}</p>
       </div>
@@ -283,10 +338,6 @@ export function DictateBar({
   );
 }
 
-/** 문장 안 빈칸 옆에 붙는 작은 단추 — 글줄 높이를 넘지 않게 */
-const btnSmall =
-  "inline-flex h-7 shrink-0 cursor-pointer select-none items-center justify-center gap-1 rounded-[2px] border px-2 align-middle text-[12px] font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-exam-text";
-
 /** 괄호 칸 옆의 음성 입력 단추 — 짧은 칸 · 쓰는 칸 */
 export function DictateButton({
   onText,
@@ -297,47 +348,16 @@ export function DictateButton({
   /** 칸 이름 — 낭독기가 어느 칸의 단추인지 읽는다 */
   label?: string;
   /**
-   * 문장 안 빈칸 옆에 붙인다(답 칸 표지 문항의 SlotStem) — 글줄 높이에 맞춘 작은 단추.
+   * 문장 안 빈칸 옆에 붙인다(답 칸 표지 문항의 SlotStem). 단추 크기는 긴 글 칸 아래의 것과 같다.
    * 글자는 그대로 「음성 입력」이다(2026-10-09 아이콘만 두던 것을 글자로 바꾼 약속).
    */
   compact?: boolean;
 }) {
   const d = useDictation(onText);
   if (!d.supported) return null;
-  const name = `${label ? `${label} ` : ""}음성 입력${d.listening ? " 끝내기" : ""}`;
-  const look = compact
-    ? `${btnSmall} ${
-        d.listening
-          ? "border-exam-text bg-exam-text text-white"
-          : "border-exam-line bg-white text-exam-text hover:border-exam-muted hover:bg-exam-raised"
-      }`
-    : `${d.listening ? btnInk : btnLine} whitespace-nowrap px-3`;
   return (
     <span className={`relative z-20 shrink-0 font-sans ${compact ? "mx-1 inline-block" : "ml-auto"}`}>
-      <button
-        type="button"
-        onClick={d.toggle}
-        /* 문장 안 빈칸 옆 단추 — 누르는 순간 빈칸의 초점을 빼앗지 않는다(어느 빈칸에 받아 적는지가 그 초점이다) */
-        onMouseDown={compact ? (e) => e.preventDefault() : undefined}
-        aria-pressed={d.listening}
-        aria-label={name}
-        title={d.listening ? "음성 입력 끝내기" : "음성 입력"}
-        className={look}
-      >
-        {d.listening ? (
-          <StopIcon className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
-        ) : (
-          <MicIcon className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
-        )}
-        {/* 칸 옆이라 자리가 좁다 — 듣는 중에는 「끝내기」만 적는다 */}
-        {d.listening ? "끝내기" : "음성 입력"}
-      </button>
-      {d.listening && (
-        <span
-          aria-hidden
-          className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-rose-600"
-        />
-      )}
+      <MicButton d={d} label={label} keepFocus={compact} />
       {d.error && (
         <span
           role="alert"

@@ -383,7 +383,7 @@ export function ExamPaid({ state }: { state: string }) {
  */
 
 const MATCH_SUBJECT = "science" as const;
-const matchMeta = subjectOf(MATCH_SUBJECT)!;
+export const matchMeta = subjectOf(MATCH_SUBJECT)!;
 /** 선 잇기 문항이 든 과학 시험지 — 첫 세트(문항 1~4) 다음의 5번이 독립 문항이다 */
 const matchOrder = tierQuestions("paid", MATCH_SUBJECT, null, matchBank);
 const matchScreens = screensOf(MATCH_SUBJECT, matchBank)
@@ -392,7 +392,7 @@ const matchScreens = screensOf(MATCH_SUBJECT, matchBank)
 /** 독립 문항이 선 화면의 차례 */
 const matchAt = matchScreens.findIndex((sc) => sc.includes(matchQuestion));
 /** 31분 42초가 남았다 */
-const MATCH_REMAIN = 31 * 60 + 42;
+export const MATCH_REMAIN = 31 * 60 + 42;
 
 /** 앞 세트의 네 문항은 이미 답했다 — 칸마다 쓰는 문항이라 예시 답을 적어 둔다 */
 const matchBefore: Record<string, number | string> = Object.fromEntries(
@@ -462,12 +462,12 @@ export function ExamMatch({ state }: { state: string }) {
  * 괄호 자리에 짧은 칸이, 「이유를 쓰시오.」 아래에 쓰는 칸이 선다. 선 잇기 화면과 같은 시험지 자리
  * (과학 5번 — lib/examDesign.ts의 slotBank)에 넣었다. 직접 써 보는 화면은 /exam/session/design/slots다.
  */
-const slotOrder = tierQuestions("paid", MATCH_SUBJECT, null, slotBank);
-const slotScreens = screensOf(MATCH_SUBJECT, slotBank)
+export const slotOrder = tierQuestions("paid", MATCH_SUBJECT, null, slotBank);
+export const slotScreens = screensOf(MATCH_SUBJECT, slotBank)
   .map((sc) => sc.filter((q) => slotOrder.includes(q)))
   .filter((sc) => sc.length > 0);
-const slotAt = slotScreens.findIndex((sc) => sc.includes(slotQuestion));
-const slotBefore: Record<string, number | string> = Object.fromEntries(
+export const slotAt = slotScreens.findIndex((sc) => sc.includes(slotQuestion));
+export const slotBefore: Record<string, number | string> = Object.fromEntries(
   slotOrder
     .slice(0, slotOrder.indexOf(slotQuestion))
     .map((q) => [q.id, joinBlanks(q.sampleAnswer ?? [])]),

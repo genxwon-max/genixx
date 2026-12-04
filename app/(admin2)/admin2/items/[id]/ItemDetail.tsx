@@ -61,7 +61,13 @@ import BandUnitRows from "./BandUnitRows";
 import LevelCounts from "./LevelCounts";
 import ReviewPanel from "./ReviewPanel";
 import SubmitChecklist from "./SubmitChecklist";
-import { QuestionClassRows, QuestionContentRows, QuestionList, type StandardFieldProps } from "./QuestionEditor";
+import {
+  QuestionClassRows,
+  QuestionContentRows,
+  QuestionList,
+  type QuestionExtra,
+  type StandardFieldProps,
+} from "./QuestionEditor";
 
 /** 지문 칸에 문단을 이을 때의 틈 — 빈 줄 하나 */
 const PARAGRAPH_GAP = String.fromCharCode(10, 10);
@@ -164,7 +170,10 @@ export default function ItemDetail({
   backHref = "/admin2/items",
   openQuestion,
   standardField,
+  questionExtra,
 }: {
+  /** 디자인 보기(/design10 「음성 사용」)만 — 문항마다 더 세울 칸 */
+  questionExtra?: QuestionExtra;
   id: string;
   demo?: ItemDraft;
   notice?: React.ReactNode;
@@ -412,6 +421,7 @@ export default function ItemDetail({
                   band={view.band}
                   standards={unitStandards(view)}
                   standardField={standardField}
+                  extra={questionExtra}
                   disabled={locked}
                   onChange={(next: Question) => setQuestion(openIndex, next)}
                 />
@@ -686,6 +696,7 @@ export default function ItemDetail({
                   band={view.band}
                   standards={unitStandards(view)}
                   standardField={standardField}
+                  extra={questionExtra}
                   disabled={locked}
                   onChange={(next: Question) => setQuestion(0, next)}
                 />
@@ -770,6 +781,8 @@ export default function ItemDetail({
             {view.form === "set" && (
               <>
                 <QuestionList
+                  extra={questionExtra}
+                  onChange={setQuestion}
                   questions={qs}
                   disabled={locked}
                   max={SET_MAX}
