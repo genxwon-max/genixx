@@ -1550,7 +1550,7 @@ export const designScreens: DesignScreen[] = [
     real: "/admin2/reports/approval · /admin2/reports/approval/[리포트]",
     base: "/admin2/reports/approval",
     states: [
-      { slug: "", name: "목록 · 발행 예정", who: "최상위 관리자", note: "리포트 148건 · 발행 예정 · 회원 채점 대기 · 발행 완료 · 전체 탭 · 거르개 · 생성일시 · 채점 완료 · 줄을 골라 「선택한 정밀본 지금 발행」 · 요약본 — 채점이 끝나는 대로 · 정밀본 — 7일 뒤 오전 9시" },
+      { slug: "", name: "목록 · 발행 예정", who: "최상위 관리자", note: "리포트 148건 · 발행 예정 · 회원 채점 대기 · 발행 완료 · 전체 탭 · 거르개 · 생성일시 · 채점 완료 · 줄을 골라 「선택한 요약본 지금 발행」 · 「선택한 정밀본 지금 발행」 · 요약본 — 채점이 끝나는 대로 · 정밀본 — 7일 뒤 오전 9시" },
       { slug: "schedule", name: "발행 일정 바꾸기 창", who: "최상위 관리자", popup: true, note: "요약본 · 정밀본을 따로 — 채점이 끝나는 대로 · 1일 · 3일 · 7일 뒤 · 발행 시각" },
       { slug: "schedule/saved", name: "목록 · 요약본 1일 · 정밀본 3일로 바꾼 뒤", who: "최상위 관리자", note: "정밀본 예정일이 당겨지고, 새 일정으로 지난 것은 바로 발행" },
       { slug: "done", name: "목록 · 발행 완료", who: "최상위 관리자" },
@@ -1558,6 +1558,9 @@ export const designScreens: DesignScreen[] = [
       { slug: "RP-2026-3-0474/publish", name: "정밀본 지금 발행 확인 창", who: "최상위 관리자", popup: true },
       { slug: "RP-2026-3-0474/published", name: "상세 · 정밀본을 직접 발행한 뒤", who: "최상위 관리자" },
       { slug: "RP-2026-3-0412", name: "상세 · 회원 채점 중 · 두 판 모두 대기", who: "최상위 관리자", note: "회원 채점을 마치면 일정이 시작된다" },
+      { slug: "RP-2026-3-0493", name: "상세 · 요약본 1일 뒤 예정 · 정밀본 예정", who: "최상위 관리자", note: "일정을 요약본 1일 · 정밀본 3일로 바꾼 뒤 · 「요약본 지금 발행」" },
+      { slug: "RP-2026-3-0493/publish", name: "요약본 지금 발행 확인 창", who: "최상위 관리자", popup: true },
+      { slug: "RP-2026-3-0493/published", name: "상세 · 요약본을 직접 발행한 뒤", who: "최상위 관리자", note: "정밀본은 예정대로" },
     ],
   },
   /* ── 해석 템플릿 · 항목 추가 · 수정 · 삭제 · 칸 100개 넘게(2026-12-04 요청) ── */

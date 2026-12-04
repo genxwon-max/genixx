@@ -16,6 +16,7 @@ import { NOW, editionsOf, inPeriod, periodOptions, reportRowsAll, rounds, type R
  *   ① 회원 채점이 없는 답안지(확신도 0.75 미만 문항이 없음)는 AI 채점이 끝나는 대로 요약본이 나간다.
  *      회원 채점이 있는 답안지는 그 채점을 마친 때부터 센다.
  *   ② 정밀본은 스케줄러에 맞춰 나가고, 관리자가 「정밀본 지금 발행」으로 먼저 낼 수 있다.
+ *      요약본도 일정을 1일 뒤 이상으로 잡았으면 「요약본 지금 발행」으로 먼저 낼 수 있다(2026-12-04 요청).
  *   ③ 발행 일정은 요약본 · 정밀본을 따로 정한다 — 「채점이 끝나는 대로」 · 1일 · 3일 · 7일 뒤 · 시각.
  *
  * 값은 예시다 — 오늘은 2026-10-12 10:00, 2026 파일럿 3회차.
@@ -25,6 +26,8 @@ const to = designLinks("report-editions");
 const AT = "/admin2/reports/approval";
 const ID = "RP-2026-3-0474";
 const ID_WAIT = "RP-2026-3-0412";
+/** 요약본이 아직 예정인 리포트 — 일정을 요약본 1일 · 정밀본 3일로 바꾼 뒤의 상세 */
+const ID_SUM = "RP-2026-3-0493";
 
 type Plan = { days: number; time: string };
 const before = { summary: { days: 0, time: "09:00" }, full: { days: 7, time: "09:00" } };
@@ -84,6 +87,15 @@ const rowsBefore: Row[] = [
     graded: null,
     summary: { k: "wait" },
     full: { k: "wait" },
+  },
+  {
+    id: ID_SUM,
+    seat: "0493",
+    grade: "초6",
+    member: { k: "none" },
+    graded: "2026-10-12 08:40",
+    summary: { k: "plan", at: "2026-10-13 09:00" },
+    full: { k: "plan", at: "2026-10-15 09:00" },
   },
 ];
 
@@ -174,7 +186,10 @@ const listCols: Col<LRow>[] = [
     value: (r) => `${r.seat} ${r.grade}`,
     cell: (r) => (
       <span className="inline-flex items-center gap-1.5">
-        <Link href={r.member.k === "doing" ? to(ID_WAIT) : to(ID)} className="a2-mono font-semibold text-(--a2-ink)">
+        <Link
+          href={r.member.k === "doing" ? to(ID_WAIT) : r.summary.k === "plan" ? to(ID_SUM) : to(ID)}
+          className="a2-mono font-semibold text-(--a2-ink)"
+        >
           {r.seat}
         </Link>
         <span className="a2-t-xs text-(--a2-ink-4)">{r.grade}</span>
@@ -276,6 +291,10 @@ function List({ slug }: { slug: string }) {
     { id: "all", label: "전체", rows: all },
   ];
   const current = tabs.find((t) => t.id === tab)!;
+  /* 고른 줄 가운데 요약본 · 정밀본이 아직 예정인 것 */
+  const picked = current.rows.filter((r) => chosen.includes(r.id));
+  const sumN = picked.filter((r) => r.summary.k === "plan").length;
+  const fullN = picked.filter((r) => r.full.k === "plan").length;
   /* 일정을 바꿨을 때 정밀본이 바로 나간 줄 수 — 바꾸기 전에는 예정이었다 */
   const flushed = saved
     ? reportRowsAll.filter((r) => editionsOf(r, before, NOW).full.k === "plan" && editionsOf(r, after, now).full.k === "sent").length
@@ -321,7 +340,11 @@ function List({ slug }: { slug: string }) {
             <div className="a2-form">
               <FormRow label="요약본">
                 <span className="a2-t-sm font-semibold text-(--a2-ink)">{planText(plan.summary)}</span>
-                <span className="a2-t-xs text-(--a2-ink-4)">A4 2면 · 무료</span>
+                <span className="a2-t-xs text-(--a2-ink-4)">
+                  {plan.summary.days === 0
+                    ? "A4 2면 · 무료 · 채점이 끝나면 바로 나갑니다"
+                    : "A4 2면 · 무료 · 줄을 골라 「선택한 요약본 지금 발행」으로 먼저 낼 수 있습니다"}
+                </span>
               </FormRow>
               <FormRow label="정밀본">
                 <span className="a2-t-sm font-semibold text-(--a2-ink)">{planText(plan.full)}</span>
@@ -356,20 +379,31 @@ function List({ slug }: { slug: string }) {
                 onToggleMany: (keys, on) =>
                   setChosen((c) => (on ? [...new Set([...c, ...keys])] : c.filter((x) => !keys.includes(x)))),
                 labelOf: (r) => `응시번호 ${r.seat}`,
-                blockedOf: (r) => (r.full.k === "plan" ? null : "정밀본이 이미 나갔습니다"),
+                blockedOf: (r) =>
+                  r.summary.k === "plan" || r.full.k === "plan" ? null : "요약본 · 정밀본이 모두 나갔습니다",
               }
             : undefined
         }
         toolbarExtra={
           tab === "wait" ? (
-            <button
-              type="button"
-              className="a2-btn a2-btn-sm a2-btn-primary"
-              disabled={chosen.length === 0}
-              onClick={() => router.push(to(`${ID}/publish`))}
-            >
-              선택한 정밀본 지금 발행{chosen.length > 0 ? ` (${chosen.length})` : ""}
-            </button>
+            <span className="inline-flex gap-1.5">
+              <button
+                type="button"
+                className="a2-btn a2-btn-sm"
+                disabled={sumN === 0}
+                onClick={() => router.push(to(`${ID_SUM}/publish`))}
+              >
+                선택한 요약본 지금 발행{sumN > 0 ? ` (${sumN})` : ""}
+              </button>
+              <button
+                type="button"
+                className="a2-btn a2-btn-sm a2-btn-primary"
+                disabled={fullN === 0}
+                onClick={() => router.push(to(`${ID}/publish`))}
+              >
+                선택한 정밀본 지금 발행{fullN > 0 ? ` (${fullN})` : ""}
+              </button>
+            </span>
           ) : undefined
         }
         empty="조건에 맞는 리포트가 없습니다."
@@ -473,9 +507,16 @@ function ScheduleDialog({ onClose, onSave }: { onClose: () => void; onSave: () =
 function Detail({ slug }: { slug: string }) {
   const router = useRouter();
   const waiting = slug.startsWith(ID_WAIT);
+  /* 요약본이 아직 예정인 리포트 — 일정은 요약본 1일 · 정밀본 3일 */
+  const sumCase = slug.startsWith(ID_SUM);
+  const plan = sumCase ? after : before;
   const published = slug === `${ID}/published`;
   const asking = slug === `${ID}/publish`;
-  const row = waiting ? rowsBefore[3] : rowsBefore[0];
+  const sumPublished = slug === `${ID_SUM}/published`;
+  const sumAsking = slug === `${ID_SUM}/publish`;
+  const row = waiting ? rowsBefore[3] : sumCase ? rowsBefore[4] : rowsBefore[0];
+  const here = sumCase ? ID_SUM : ID;
+  const summary: Ed = sumPublished ? { k: "sent", at: "2026-10-12 10:12", how: "직접" } : row.summary;
   const full: Ed = published ? { k: "sent", at: "2026-10-12 10:12", how: "직접" } : row.full;
 
   return (
@@ -493,6 +534,11 @@ function Detail({ slug }: { slug: string }) {
           {published && (
             <div className="a2-panel px-4 py-3 a2-t-sm font-semibold" style={{ color: "var(--a2-ok)", borderColor: "var(--a2-ok)" }}>
               정밀본을 발행했습니다. 보호자와 학생에게 알림이 갔습니다.
+            </div>
+          )}
+          {sumPublished && (
+            <div className="a2-panel px-4 py-3 a2-t-sm font-semibold" style={{ color: "var(--a2-ok)", borderColor: "var(--a2-ok)" }}>
+              요약본을 발행했습니다. 보호자와 학생에게 알림이 갔습니다. 정밀본은 예정대로 나갑니다.
             </div>
           )}
 
@@ -523,16 +569,23 @@ function Detail({ slug }: { slug: string }) {
             <EditionCard
               title="요약본"
               sub="A4 2면 · 무료"
-              ed={row.summary}
-              rule={planText(before.summary)}
+              ed={summary}
+              rule={planText(plan.summary)}
+              action={
+                summary.k === "plan" ? (
+                  <button type="button" className="a2-btn a2-btn-primary" onClick={() => router.push(to(`${ID_SUM}/publish`))}>
+                    요약본 지금 발행
+                  </button>
+                ) : null
+              }
             />
             <EditionCard
               title="정밀본"
               sub="A4 10면 · 파일럿 무료"
               ed={full}
-              rule={planText(before.full)}
+              rule={planText(plan.full)}
               action={
-                full.k === "plan" ? (
+                full.k === "plan" && !sumCase ? (
                   <button type="button" className="a2-btn a2-btn-primary" onClick={() => router.push(to(`${ID}/publish`))}>
                     정밀본 지금 발행
                   </button>
@@ -543,25 +596,27 @@ function Detail({ slug }: { slug: string }) {
         </div>
       </Body>
 
-      {asking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4" onClick={() => router.push(to(ID))}>
+      {(asking || sumAsking) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4" onClick={() => router.push(to(here))}>
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="정밀본 지금 발행"
+            aria-label={`${sumAsking ? "요약본" : "정밀본"} 지금 발행`}
             className="a2-panel w-full max-w-xl p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="a2-title">정밀본을 지금 발행할까요?</h2>
+            <h2 className="a2-title">{sumAsking ? "요약본" : "정밀본"}을 지금 발행할까요?</h2>
             <p className="mt-2 a2-t-sm text-(--a2-ink-2)">
-              응시번호 0474 · 예정일 <span className="a2-mono">2026-10-14 09:00</span>보다 먼저 나갑니다. 보호자와 학생에게
-              알림이 가고, 발행한 뒤에는 되돌릴 수 없습니다.
+              응시번호 {row.seat} · 예정일{" "}
+              <span className="a2-mono">{sumAsking ? "2026-10-13 09:00" : "2026-10-14 09:00"}</span>보다 먼저 나갑니다.
+              보호자와 학생에게 알림이 가고, 발행한 뒤에는 되돌릴 수 없습니다.
+              {sumAsking && " 정밀본은 예정대로 나갑니다."}
             </p>
             <div className="mt-5 flex justify-end gap-1.5">
-              <button type="button" className="a2-btn" onClick={() => router.push(to(ID))}>
+              <button type="button" className="a2-btn" onClick={() => router.push(to(here))}>
                 취소
               </button>
-              <button type="button" className="a2-btn a2-btn-primary" onClick={() => router.push(to(`${ID}/published`))}>
+              <button type="button" className="a2-btn a2-btn-primary" onClick={() => router.push(to(`${here}/published`))}>
                 지금 발행
               </button>
             </div>
