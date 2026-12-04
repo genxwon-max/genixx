@@ -1601,6 +1601,22 @@ export const designScreens: DesignScreen[] = [
       { slug: "free", name: "무료 진단 · 국어 · 수학 · 과학 영역", who: "학생 · 무료" },
     ],
   },
+  /* ── 보호자 홈 · 상단 바 「학생 접속코드로 진단하기」(2026-12-04 요청) ── */
+  {
+    id: "parent-code-start",
+    area: "design9",
+    zone: "my",
+    name: "보호자 홈 · 학생 접속코드로 진단하기",
+    wbs: "ACC-03",
+    real: "/my",
+    base: "/my",
+    states: [
+      { slug: "", name: "보호자 홈 · 상단 바 단추", who: "보호자", note: "오른쪽 위 「등록 학생」 왼쪽에 「학생 접속코드로 진단하기」(홈페이지 머리와 같은 단추)" },
+      { slug: "code", name: "접속코드 입력 창", who: "보호자", popup: true, note: "코드 8자리 · 생년월일 8자리 — 다 적기 전에는 「진단 시작」이 꺼져 있다" },
+      { slug: "code/filled", name: "접속코드 입력 창 · 다 적은 모습", who: "보호자", popup: true, note: "「진단 시작」 → 보호자가 연 학생 화면(design8)" },
+      { slug: "code/error", name: "접속코드 입력 창 · 맞지 않는 코드", who: "보호자", popup: true },
+    ],
+  },
   /* ── CBT 제출한 뒤 해석 — 세 물음만(2026-12-04 요청) ── */
   {
     id: "cbt-reflect-three",

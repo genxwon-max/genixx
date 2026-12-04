@@ -7,6 +7,7 @@ import ReportTwoEditions from "@/components/design/screens/ReportTwoEditions";
 import ReflectThree from "@/components/design/screens/ReflectThree";
 import { CoverDesign } from "@/components/design/screens/CoverDraft";
 import TemplateTypes from "@/components/design/screens/TemplateTypes";
+import ParentCodeStart from "@/components/design/screens/ParentCodeStart";
 import "@/app/(admin2)/admin2.css";
 
 /**
@@ -26,6 +27,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "cbt-reflect-three": ReflectThree,
   "cbt-cover-area": CoverDesign,
   "template-types": TemplateTypes,
+  "parent-code-start": ParentCodeStart,
 };
 
 export const dynamicParams = false;

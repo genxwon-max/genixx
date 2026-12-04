@@ -34,8 +34,11 @@ export default function DashFrame({
   bellHref,
   bellOpen = false,
   panel,
+  topAction,
   children,
 }: {
+  /** 상단 바 오른쪽, 「등록 학생」 칩 왼쪽에 세울 단추(design9 「학생코드로 진단하기」) */
+  topAction?: React.ReactNode;
   who: DashWho;
   /**
    * 머리에 적을 사람 — 넘기지 않으면 그 종류의 예시 사람(dashPeople)이다.
@@ -95,6 +98,7 @@ export default function DashFrame({
             <span className="hidden text-[15px] font-bold lg:inline">{me.name}님</span>
 
             <div className="ml-auto flex items-center gap-3">
+              {topAction}
               <span className="hidden items-center gap-1.5 text-[12.5px] md:inline-flex">
                 <span className="text-soft-muted">{me.chip.k}</span>
                 <span className="font-medium text-soft-ink">{me.chip.v}</span>

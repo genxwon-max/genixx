@@ -70,7 +70,7 @@ const pill =
 
 /* ───────────────────────── 보호자 홈 ───────────────────────── */
 
-function ParentHomeTable({ back }: { back?: boolean }) {
+export function ParentHomeTable({ back }: { back?: boolean }) {
   return (
     <>
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
