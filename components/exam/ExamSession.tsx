@@ -552,6 +552,7 @@ export default function ExamSession({ scope }: { scope: ExamScope }) {
         onNext={() => setIndex((i) => Math.min(screens.length - 1, i + 1))}
         nextDisabled={isLast}
         submit={{ label: "제출하기", onClick: () => setAskSubmit(true) }}
+        position={pagePosition(order, screen)}
       />
 
       {askForfeit && (
@@ -777,6 +778,17 @@ export const navPrimary = `${navBtn} border-soft-primary bg-soft-primary text-wh
  * 마지막 쪽에서도 「다음」은 이름이 바뀌지 않고 꺼질 뿐이다. 답한 수(「응답 5/11」)는 이동판 아래
  * 셈과 겹쳐 걷었다.
  */
+/** 하단 바의 「4 / 11」 — 한 화면에 문항이 둘 이상 서면 「2–3 / 11」 */
+export type PagePosition = { now: string; total: number };
+export function pagePosition(order: Question[], screen: Question[] | null | undefined): PagePosition | null {
+  if (!screen?.length) return null;
+  const nums = screen.map((q) => order.indexOf(q) + 1).filter((n) => n > 0);
+  if (!nums.length) return null;
+  const lo = Math.min(...nums);
+  const hi = Math.max(...nums);
+  return { now: lo === hi ? String(lo) : `${lo}–${hi}`, total: order.length };
+}
+
 export function PageNav({
   onPrev,
   onNext,
@@ -785,9 +797,12 @@ export function PageNav({
   next,
   submit,
   settings,
+  position,
 }: {
   onPrev: () => void;
   onNext: () => void;
+  /** 이전 · 다음 사이에 적는 지금 자리 — 「4 / 11」. pagePosition()으로 만든다 */
+  position?: PagePosition | null;
   prevDisabled?: boolean;
   nextDisabled?: boolean;
   /** 「다음」 자리에 대신 세울 단추 — 셋트를 다 푼 뒤의 「회원가입」 · 「창 닫기」 */
@@ -810,6 +825,14 @@ export function PageNav({
           <ArrowRight className="h-3.5 w-3.5 rotate-180" />
           이전
         </button>
+        {position && (
+          <span
+            aria-label={`문항 ${position.now} · 전체 ${position.total}문항`}
+            className="min-w-[4.5rem] text-center text-[13px] tabular-nums text-exam-muted"
+          >
+            <b className="font-bold text-exam-text">{position.now}</b> / {position.total}
+          </span>
+        )}
         {next ?? (
           <button type="button" onClick={onNext} disabled={nextDisabled} className={navPrimary}>
             다음
@@ -1307,6 +1330,9 @@ export function ReflectionStep({
   onLater,
   view,
   initialIndex = 0,
+  renderBlock,
+  isDone,
+  blockAt = "below",
 }: {
   sheet: ReflectionSheet;
   /** 응시 때와 같은 문항이다 — 같은 워터마크가 겹친다 */
@@ -1315,6 +1341,15 @@ export function ReflectionStep({
   view: ExamView;
   /** 처음 펼 화면의 차례 — 디자인 보기가 상태마다 다른 문항을 연다 */
   initialIndex?: number;
+  /** 문항 아래 칸을 바꿔 그린다 — design9의 「세 물음」 시안. 넘기지 않으면 지금의 해석 칸이다 */
+  renderBlock?: (q: Question) => React.ReactNode;
+  /** 이동판이 「작성함」으로 칠할 문항 — renderBlock과 함께 넘긴다 */
+  isDone?: (q: Question) => boolean;
+  /**
+   * 해석 칸을 둘 자리 — below: 문항 바로 아래(지금), bottom: 자료 · 문항 두 칸 너비로 하단 바 위에
+   * 붙박아 둔다. bottom이면 위의 자료 · 문항만 스크롤된다(design9 「세 물음」, 2026-12-04 요청)
+   */
+  blockAt?: "below" | "bottom";
 }) {
   /* 응시 때와 같은 차례·같은 번호로 되짚는다 — 판이 열지 않은 문항은 풀지 않았으므로 없다 */
   const order = sheet.list;
@@ -1330,13 +1365,8 @@ export function ReflectionStep({
   const written = (q: Question) =>
     Boolean(sheet.reflectionPicks[q.id]) || (sheet.reflections[q.id] ?? "").trim().length >= 5;
 
-  return (
-    <div
-      className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-exam-bg"
-      style={paperStyle(view.paper)}
-    >
-      {/* 본문 — 좌: 자료(보기) / 가운데: 문항과 그 아래 해석 / 우: 문항 이동판 */}
-      <div className="mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_14rem] lg:overflow-hidden">
+  const bottom = blockAt === "bottom";
+  const columns = (
         <TextZoomProvider scale={view.scale}>
           <BriefPanel
             brief={question.brief}
@@ -1364,24 +1394,60 @@ export function ReflectionStep({
                   />
                 </fieldset>
 
-                <ReflectionBlock sheet={sheet} q={q} />
+                {bottom ? null : renderBlock ? renderBlock(q) : <ReflectionBlock sheet={sheet} q={q} />}
               </div>
             )}
           />
         </TextZoomProvider>
+  );
 
-        <QuestionPad
-          list={order}
-          grouped={sheet.grouped}
-          isHere={(q) => screen.includes(q)}
-          isCurrent={(q) => q.id === question.id}
-          isDone={written}
-          isMarked={(q) => sheet.marks.includes(q.id)}
-          onPick={(q) => setIndex(screens.findIndex((sc) => sc.includes(q)))}
-          doneLabel="해석을 남긴 문항"
-          doneVerb="작성함"
-        />
-      </div>
+  return (
+    <div
+      className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-exam-bg"
+      style={paperStyle(view.paper)}
+    >
+      {/* 본문 — 좌: 자료(보기) / 가운데: 문항과 그 아래 해석 / 우: 문항 이동판 */}
+      {bottom ? (
+        /* 자료 · 문항은 위에서 스크롤되고, 해석 칸은 두 칸 너비로 아래에 붙박인다 */
+        <div className="mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_14rem] lg:overflow-hidden">
+          <div className="flex min-h-0 flex-col lg:overflow-hidden">
+            <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:overflow-hidden">
+              {columns}
+            </div>
+            <div className="shrink-0 border-t border-exam-line">
+              {screen.map((q) => (
+                <div key={q.id}>{renderBlock ? renderBlock(q) : <ReflectionBlock sheet={sheet} q={q} />}</div>
+              ))}
+            </div>
+          </div>
+          <QuestionPad
+            list={order}
+            grouped={sheet.grouped}
+            isHere={(q) => screen.includes(q)}
+            isCurrent={(q) => q.id === question.id}
+            isDone={isDone ?? written}
+            isMarked={(q) => sheet.marks.includes(q.id)}
+            onPick={(q) => setIndex(screens.findIndex((sc) => sc.includes(q)))}
+            doneLabel="해석을 남긴 문항"
+            doneVerb="작성함"
+          />
+          </div>
+      ) : (
+        <div className="mx-auto grid min-h-0 w-full max-w-[1600px] flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_14rem] lg:overflow-hidden">
+          {columns}
+          <QuestionPad
+            list={order}
+            grouped={sheet.grouped}
+            isHere={(q) => screen.includes(q)}
+            isCurrent={(q) => q.id === question.id}
+            isDone={isDone ?? written}
+            isMarked={(q) => sheet.marks.includes(q.id)}
+            onPick={(q) => setIndex(screens.findIndex((sc) => sc.includes(q)))}
+            doneLabel="해석을 남긴 문항"
+            doneVerb="작성함"
+          />
+          </div>
+      )}
 
       {/* 하단 바 — 응시 화면과 같다. 「나중에 이어서 하기」는 톱니바퀴 안 맨 아래에 있다 */}
       <PageNav
@@ -1389,6 +1455,7 @@ export function ReflectionStep({
         prevDisabled={index === 0}
         onNext={() => setIndex((i) => Math.min(screens.length - 1, i + 1))}
         nextDisabled={isLast}
+        position={pagePosition(order, screen)}
         submit={{
           label: "해석 제출하기",
           onClick: async () => {

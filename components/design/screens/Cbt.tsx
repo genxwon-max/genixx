@@ -268,7 +268,7 @@ export function CbtPaid({ state }: { state: string }) {
  *   write/settings  화면 설정 창 — 맨 아래가 「나중에 이어서 하기」
  *   done            해석까지 낸 뒤
  */
-const reflectPlan = plans.paid;
+export const reflectPlan = plans.paid;
 const reflectMarks = reflectPlan.marks;
 const firstBlank = reflectPlan.open.find((q) => !isAnswered(q, reflectPlan.answers[q.id]));
 const blankAt = Math.max(

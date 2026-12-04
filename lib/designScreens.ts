@@ -79,8 +79,10 @@ export type DesignState = {
  *            화면은 app/(design)/design4/(site)/ 아래 실제 주소와 같은 자리에 있다(design4Screens)
  *   design5  2026-11-26 문항 출제의 「파일 업로드」 · 「지식 베이스」 수정분만 따로(사용자 요청)
  *   design8  2026-12-01 진단 회차의 선택 삭제 · 상세 삭제와 문항 검수의 체크, 문항 목록 셋의 구성 · 일시 · 수정일시, 문항 상세의 성취기준 코드 여러 개, 12-02 보호자의 학생 상세 수정 · 삭제 · 홈에서 학생으로 바로 진단하기, 진단 접수의 맛보기 · 학교급 → 학년 칩(사용자 요청). design6 · design7은 이 목록을 쓰지 않는다
+ *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
+ *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1515,6 +1517,104 @@ export const designScreens: DesignScreen[] = [
     states: [
       { slug: "", name: "상품 · 결제 — 학생과 진단이 정해진 채", who: "보호자", note: "단계 표시 ①에 학생 이름 · 「학생 바꾸기」 · 진단 미리 골라 둠" },
       { slug: "done", name: "결제 완료 · 접수 완료", who: "보호자", note: "「학생으로 진단하러 가기」" },
+    ],
+  },
+  /* ── design9 — 회원 채점 다듬기(2026-12-03 사용자 요청) ── */
+  {
+    id: "grading-lowconf",
+    area: "design9",
+    zone: "admin2",
+    name: "회원 채점 · 확신도 낮은 문항만 · 근거 보기 창",
+    wbs: "Q.1.6",
+    real: "/admin2/grading/members · /admin2/grading/members/[답안지]",
+    base: "/admin2/grading/members",
+    states: [
+      { slug: "", name: "목록 · 확인할 답안지", who: "최상위 관리자", note: "답안지 136장 · 학생 · 코드 칸 · 줄을 누르면 바로 채점하기 창 · 줄을 골라 「채점자 배정」 · 채점 전 · 채점 중 · 채점 완료 · 전체 탭 · 검색 · 진단명 · 학년 · 과목 · 확신도 · 생성일 거르개 · 25 · 50 · 100줄 · 생성일시 · 마지막 채점 · 채점자 · 왼쪽 메뉴에서 「진단 채점」이 빠졌다" },
+      { slug: "assign", name: "채점자 배정 창", who: "최상위 관리자", popup: true, note: "채점 전 · 미배정 답안지 12장을 골라 둔 모습 · 채점자마다 지금 맡은 답안지 수" },
+      { slug: "assign/done", name: "목록 · 채점자를 배정한 뒤", who: "최상위 관리자", note: "12장에 김도윤" },
+      { slug: "empty", name: "목록 · 채점 전 답안지 없음", who: "최상위 관리자" },
+      { slug: "2026-3-0412/grade", name: "채점하기 창 · 첫 문항", who: "최상위 관리자", popup: true, note: "목록 위에 바로 열린다 · 크기가 정해진 창 · 학생 · 코드 · 답안지 몇째 · AI 점수 · 확신도 · 「근거 보기」 · 점수 단추" },
+      { slug: "2026-3-0412/grade/why", name: "근거 보기 창", who: "최상위 관리자", popup: true, note: "예전 진단 채점 화면 — AI 판정 · 근거 · 루브릭 · 「채점하고 다음 문항」을 누르면 채점하기 창이 다음 문항으로" },
+      { slug: "2026-3-0412/grade/2", name: "채점하기 창 · 둘째 문항", who: "최상위 관리자", popup: true },
+      { slug: "2026-3-0412/grade/3", name: "채점하기 창 · 0412 마지막 문항", who: "최상위 관리자", popup: true, note: "「다음 답안지 →」 — 목록으로 나가지 않고 다음 답안지로" },
+      { slug: "2026-3-0418/grade", name: "채점하기 창 · 이어서 연 다음 답안지(0418)", who: "최상위 관리자", popup: true, note: "답안지 2 / N · 문항 1 / 2" },
+      { slug: "2026-3-0418/grade/2", name: "채점하기 창 · 0418 · 서술형 최대 길이 답", who: "최상위 관리자", popup: true, note: "200자에 가까운 답 · 창 크기가 그대로" },
+    ],
+  },
+  {
+    id: "report-editions",
+    area: "design9",
+    zone: "admin2",
+    name: "리포트 승인 · 요약본과 정밀본을 따로 발행",
+    wbs: "EXP-08 · v4/new/11",
+    real: "/admin2/reports/approval · /admin2/reports/approval/[리포트]",
+    base: "/admin2/reports/approval",
+    states: [
+      { slug: "", name: "목록 · 발행 예정", who: "최상위 관리자", note: "리포트 148건 · 발행 예정 · 회원 채점 대기 · 발행 완료 · 전체 탭 · 거르개 · 생성일시 · 채점 완료 · 줄을 골라 「선택한 정밀본 지금 발행」 · 요약본 — 채점이 끝나는 대로 · 정밀본 — 7일 뒤 오전 9시" },
+      { slug: "schedule", name: "발행 일정 바꾸기 창", who: "최상위 관리자", popup: true, note: "요약본 · 정밀본을 따로 — 채점이 끝나는 대로 · 1일 · 3일 · 7일 뒤 · 발행 시각" },
+      { slug: "schedule/saved", name: "목록 · 요약본 1일 · 정밀본 3일로 바꾼 뒤", who: "최상위 관리자", note: "정밀본 예정일이 당겨지고, 새 일정으로 지난 것은 바로 발행" },
+      { slug: "done", name: "목록 · 발행 완료", who: "최상위 관리자" },
+      { slug: "RP-2026-3-0474", name: "상세 · 회원 채점 없음 · 요약본 발행됨 · 정밀본 예정", who: "최상위 관리자", note: "「정밀본 지금 발행」" },
+      { slug: "RP-2026-3-0474/publish", name: "정밀본 지금 발행 확인 창", who: "최상위 관리자", popup: true },
+      { slug: "RP-2026-3-0474/published", name: "상세 · 정밀본을 직접 발행한 뒤", who: "최상위 관리자" },
+      { slug: "RP-2026-3-0412", name: "상세 · 회원 채점 중 · 두 판 모두 대기", who: "최상위 관리자", note: "회원 채점을 마치면 일정이 시작된다" },
+    ],
+  },
+  /* ── 해석 템플릿 · 항목 추가 · 수정 · 삭제 · 칸 100개 넘게(2026-12-04 요청) ── */
+  {
+    id: "template-types",
+    area: "design9",
+    zone: "admin2",
+    name: "해석 템플릿 · 항목 관리(추가 · 수정 · 삭제) · 칸 120개",
+    wbs: "v4/new/11 · 사이트맵 ADM-08-1",
+    real: "/admin2/reports/templates",
+    base: "/admin2/reports/templates",
+    states: [
+      { slug: "", name: "목록 · 전체", who: "최상위 관리자", note: "칸 120개 · 전체 · 빈 칸 · 수정됨 · 기본 문구 탭 · 거르개(학년 · 항목 · 재능 축 · 발현 밴드 · 수정일) · 마지막 수정(언제 · 누가) · 「항목 관리」 · 「항목 추가」" },
+      { slug: "reset", name: "기본 문구로 되돌리기 확인 창", who: "최상위 관리자", popup: true, note: "고친 칸 넷을 골라 둔 모습" },
+      { slug: "reset/done", name: "목록 · 되돌린 뒤", who: "최상위 관리자" },
+      { slug: "types", name: "항목 관리", who: "최상위 관리자", note: "항목마다 리포트 제목 · 작성 안내 · 나눠 쓰기 · 채운 칸 · 조립 규칙 · 마지막 수정 · 「수정」 · 「삭제」" },
+      { slug: "types/add", name: "항목 추가 창", who: "최상위 관리자", popup: true },
+      { slug: "types/c-teacher/edit", name: "항목 수정 창 · 추가한 항목", who: "최상위 관리자", popup: true, note: "이름 · 리포트 제목 · 작성 안내 — 나눠 쓰기는 바꿀 수 없다" },
+      { slug: "types/edited", name: "항목 관리 · 수정한 뒤", who: "최상위 관리자" },
+      { slug: "types/c-teacher/delete", name: "항목 삭제 확인 창 · 추가한 항목", who: "최상위 관리자", popup: true, note: "칸 · 조립 규칙이 함께 지워진다 · 확인란에 표시해야 삭제가 켜진다" },
+      { slug: "types/type/delete", name: "항목 삭제 확인 창 · 기본 항목", who: "최상위 관리자", popup: true, note: "기본 항목이라는 경고가 한 줄 더" },
+      { slug: "types/deleted", name: "항목 관리 · 삭제한 뒤", who: "최상위 관리자" },
+    ],
+  },
+  /* ── CBT 문항지 표지 다듬기(2026-12-04 요청 · 디자인 검사 뒤 올림) ── */
+  {
+    id: "cbt-cover-area",
+    area: "design9",
+    zone: "exam",
+    name: "CBT · 문항지 표지(과목 영역 · 성명 · 수험번호)",
+    wbs: "Q3 5.2.1 ~ 5.2.3",
+    real: "/exam/session/paid/[과목] · free (응시 전 점검 다음)",
+    base: "/exam/session/cover",
+    states: [
+      { slug: "", name: "유료 진단 · 수학 영역", who: "학생 · 유료", note: "교시 대신 「수학 영역」 · 진단평가 이름 · 모두의재능 · 성명 · 수험번호(접속코드 한 칸에 한 글자) · 확인란에 표시해야 「진단 시작」이 켜진다 · 바깥 상자는 화면에 맞춰 늘고 두 줄 테두리 · 스크롤 없음" },
+      { slug: "korean", name: "유료 진단 · 국어 영역", who: "학생 · 유료" },
+      { slug: "science", name: "유료 진단 · 과학 영역", who: "학생 · 유료" },
+      { slug: "free", name: "무료 진단 · 국어 · 수학 · 과학 영역", who: "학생 · 무료" },
+    ],
+  },
+  /* ── CBT 제출한 뒤 해석 — 세 물음만(2026-12-04 요청) ── */
+  {
+    id: "cbt-reflect-three",
+    area: "design9",
+    zone: "exam",
+    name: "CBT · 제출한 뒤 해석 · 세 물음",
+    wbs: "Q3 5.2.1 ~ 5.2.3",
+    real: "/exam/session/paid/[과목] · free (제출한 뒤)",
+    base: "/exam/session/paid/reflect",
+    states: [
+      { slug: "", name: "객관식 · 아직 고르지 않음", who: "학생 · 유료", note: "다른 보기도 생각해 봤나요? · 얼마나 자신 있었나요? · 지금 다시 풀 수 있다면? — 이 셋만 나온다" },
+      { slug: "answered", name: "객관식 · 세 물음에 답함(같은 답)", who: "학생 · 유료", note: "이동판에서 검정 · 「작성함」" },
+      { slug: "change", name: "객관식 · 「다른 답으로 바꿀래요」 · 새 답 칸", who: "학생 · 유료", note: "처음 고른 보기는 흐리게 잠긴다" },
+      { slug: "change/picked", name: "객관식 · 새 답을 고른 뒤", who: "학생 · 유료" },
+      { slug: "essay", name: "서술형 · 새 답 칸(글)", who: "학생 · 유료", note: "첫 물음(다른 보기)은 객관식에만" },
+      { slug: "blank", name: "답하지 않은 문항", who: "학생 · 유료", note: "「이 답」이 없어 새 답 칸만" },
+      { slug: "done", name: "해석까지 낸 뒤", who: "학생 · 유료" },
     ],
   },
 ];

@@ -25,6 +25,7 @@ import {
   ForfeitDialog,
   ForfeitedPanel,
   PageNav,
+  pagePosition,
   QuestionBody,
   QuestionPad,
   ScreenColumn,
@@ -199,6 +200,7 @@ export function Sheet({
         submit={lastLabel ? { label: lastLabel, onClick: onSubmit } : undefined}
         settings={settings}
         next={next}
+        position={wall ? null : pagePosition(order, screen)}
       />
     </div>
   );

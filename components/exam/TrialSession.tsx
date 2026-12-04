@@ -36,6 +36,7 @@ import {
   ChoiceList,
   ExamSettings,
   PageNav,
+  pagePosition,
   QuestionBody,
   QuestionPad,
   TextZoomProvider,
@@ -639,6 +640,7 @@ function TrialRun({
         onPrev={() => (index === 0 ? onBack() : setIndex(index - 1))}
         onNext={() => setIndex(index + 1)}
         nextDisabled={index === screens.length - 1}
+        position={pagePosition(order, screen)}
         /* 셋트도 「제출하기」라 부른다 — 풀다가 내 보는 것이다(2026-10-28 요청). 끝 화면(가입 권유)에
            들어선 뒤에는 낼 것이 없다 */
         submit={atWall ? undefined : { label: "제출하기", onClick: () => setIndex(screens.length) }}

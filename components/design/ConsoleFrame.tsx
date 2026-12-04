@@ -71,6 +71,7 @@ export default function ConsoleFrame({
   me = superAdmin,
   meHref = ME_HREF,
   only,
+  hide,
   children,
 }: {
   /** 왼쪽 메뉴에서 켜 둘 항목의 주소 */
@@ -86,12 +87,14 @@ export default function ConsoleFrame({
    * 넘기지 않으면 최상위 관리자의 메뉴(전문가 전용 화면을 뺀 전부)다.
    */
   only?: string[];
+  /** 메뉴에서 뺄 주소 — 없앤 화면을 보이는 디자인(design9에서 「진단 채점」을 없앴다) */
+  hide?: string[];
   children: React.ReactNode;
 }) {
   const nav = fullNav
     .map((g) => ({
       ...g,
-      items: g.items.filter((it) => (only ? only.includes(it.href) : !it.expertOnly)),
+      items: g.items.filter((it) => (only ? only.includes(it.href) : !it.expertOnly) && !hide?.includes(it.href)),
     }))
     .filter((g) => g.items.length > 0);
   const group = nav.find((g) => g.items.some((it) => it.href === at));
