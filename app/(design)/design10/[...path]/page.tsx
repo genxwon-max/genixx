@@ -6,6 +6,7 @@ import ItemVoice from "@/components/design/screens/ItemVoice";
 import VoiceCbt from "@/components/design/screens/VoiceCbt";
 import GuardCbt from "@/components/design/screens/GuardCbt";
 import ItemBankDelete from "@/components/design/screens/ItemBankDelete";
+import GradingHigh from "@/components/design/screens/GradingHigh";
 import "@/app/(admin2)/admin2.css";
 
 /**
@@ -24,6 +25,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "cbt-voice": VoiceCbt,
   "cbt-guard": GuardCbt,
   "bank-delete": ItemBankDelete,
+  "grading-high": GradingHigh,
 };
 
 export const dynamicParams = false;

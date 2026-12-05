@@ -1694,6 +1694,20 @@ export const designScreens: DesignScreen[] = [
       { slug: "stopped", name: "정지 · 20/20", who: "학생", note: "「더 이상 응시할 수 없습니다」 · 운영자에게 전달 · 「내 진단으로」" },
     ],
   },
+  {
+    id: "grading-high",
+    area: "design10",
+    zone: "admin2",
+    name: "회원 채점 · 확신도 0.75 이상 문항도 고치기",
+    wbs: "Q.1.6",
+    real: "/admin2/grading/members",
+    base: "/admin2/grading/members/high",
+    states: [
+      { slug: "", name: "채점하기 창 · 기본(0.75 미만만)", who: "최상위 관리자", popup: true, note: "디자인 9와 같다 · 문항 줄 오른쪽에 「확신도 0.75 이상 문항도 보기」 체크(꺼짐)" },
+      { slug: "on", name: "체크를 켠 뒤 · AI 확정 문항", who: "최상위 관리자", popup: true, note: "「AI 확정」 칸 뒤로 점선 단추 · AI 점수가 골라져 있음 · 「고칠 때만 점수를 누르세요」" },
+      { slug: "on/fix", name: "AI 확정 문항 점수를 고친 모습", who: "최상위 관리자", popup: true, note: "「AI 2점 → 1점으로 고칩니다」 · 고친 문항 단추에 ✎" },
+    ],
+  },
 ];
 
 /** 상태의 주소 — /design/admin2/approvals/EX-2610-004/approve · /design2/admin2/items/IT-2702 */

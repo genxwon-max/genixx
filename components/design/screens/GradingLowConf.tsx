@@ -33,7 +33,7 @@ const roundName = "2026 파일럿 3회차";
  */
 const hideMenu = ["/admin2/grading"];
 
-type Item = {
+export type Item = {
   subject: string;
   no: number;
   kind: string;
@@ -109,13 +109,13 @@ const items0418: Item[] = [
   },
 ];
 
-type Sheet = { key: string; seat: string; name: string; code: string; grade: string; items: Item[]; preset: number[] };
+export type Sheet = { key: string; seat: string; name: string; code: string; grade: string; items: Item[]; preset: number[] };
 
 /**
  * 채점 창이 이어서 넘기는 답안지 — 목록의 「채점 전」 차례대로(2026-12-04 요청). 한 장을 마치면 다음 장의 첫
  * 문항이 바로 열린다. 예시는 두 장이다.
  */
-const sheets: Sheet[] = [
+export const sheets: Sheet[] = [
   { key: "2026-3-0412", seat: "0412", name: "김하늘", code: "K7PM4XQ2", grade: "초4", items: items0412, preset: [1, 2, 1] },
   { key: "2026-3-0418", seat: "0418", name: "이서준", code: "R4HT8WNB", grade: "초4", items: items0418, preset: [2, 1] },
 ];
@@ -342,7 +342,7 @@ const unassigned = gradingRows.filter((r) => r.done === 0 && !r.grader);
 const preset = unassigned.slice(0, 12).map((r) => r.key);
 const ASSIGNEE = "김도윤";
 
-function List({ slug }: { slug: string }) {
+export function List({ slug }: { slug: string }) {
   const router = useRouter();
   const empty = slug === "empty";
   const assigned = slug === "assign/done";
@@ -546,8 +546,9 @@ function Bench({ scene }: { scene: Scene }) {
 
 /* ───────────────────────── 채점 창 ───────────────────────── */
 
-function GradeDialog({
+export function GradeDialog({
   sheet,
+  high,
   at,
   canPrev,
   whyHasUrl,
@@ -564,6 +565,11 @@ function GradeDialog({
   onWhyClose,
 }: {
   sheet: Sheet;
+  /**
+   * 확신도 0.75 이상 문항도 보기(디자인 10 · 2026-12-05 요청) — 주면 문항 줄 오른쪽에 체크가 선다.
+   * 켜면 sheet.items에 AI 점수로 확정된 문항이 함께 들어온다. 디자인 9에서는 주지 않는다.
+   */
+  high?: { on: boolean; count: number; onToggle: () => void };
   /** 이어서 채점하는 답안지 가운데 몇째인가 */
   at: number;
   canPrev: boolean;
@@ -585,6 +591,9 @@ function GradeDialog({
   const it = items[i];
   const last = i === items.length - 1;
   const [why, setWhy] = useState(whyOpen);
+  /** AI 점수로 확정된 문항(확신도 0.75 이상) — 보기를 켰을 때만 들어온다 */
+  const sure = it.confidence >= ROUTE_CUT;
+  const firstSure = items.findIndex((x) => x.confidence >= ROUTE_CUT);
 
   /*
    * 숫자 키로 점수 고르기(2026-12-04 요청) — 1은 0점, 2는 1점, 3은 2점 … 만점까지.
@@ -631,18 +640,37 @@ function GradeDialog({
             </button>
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5 border-b border-(--a2-line) px-3 py-2">
-          {items.map((x, k) => (
-            <button
-              key={x.no}
-              type="button"
-              aria-current={k === i ? "step" : undefined}
-              onClick={() => onPick(k)}
-              className={`a2-btn a2-btn-sm ${k === i ? "a2-btn-primary" : ""}`}
-            >
-              {x.subject} {x.no}번{scores[k] !== null && k !== i ? " ✓" : ""}
-            </button>
-          ))}
+        <div className="flex items-start gap-3 border-b border-(--a2-line) px-3 py-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {items.map((x, k) => {
+              const xs = x.confidence >= ROUTE_CUT;
+              /* AI 확정 문항은 점수를 바꿨을 때만 표시가 붙는다 */
+              const mark = xs ? (scores[k] !== null && scores[k] !== pointOf(x.ai) ? " ✎" : "") : scores[k] !== null && k !== i ? " ✓" : "";
+              return (
+                <span key={`${x.subject}-${x.no}`} className="contents">
+                  {k === firstSure && (
+                    <span className="ml-1.5 border-l border-(--a2-line) pl-2.5 a2-t-xs font-semibold text-(--a2-ink-4)">AI 확정</span>
+                  )}
+                  <button
+                    type="button"
+                    aria-current={k === i ? "step" : undefined}
+                    onClick={() => onPick(k)}
+                    className={`a2-btn a2-btn-sm ${k === i ? "a2-btn-primary" : ""}`}
+                    style={xs && k !== i ? { color: "var(--a2-ink-3)", borderStyle: "dashed" } : undefined}
+                  >
+                    {x.subject} {x.no}번{mark}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          {high && (
+            <label className="flex shrink-0 cursor-pointer items-center gap-1.5 pt-1 a2-t-xs font-semibold text-(--a2-ink-2)">
+              <input type="checkbox" checked={high.on} onChange={high.onToggle} />
+              확신도 {ROUTE_CUT} 이상 문항도 보기
+              <span className="a2-num font-normal text-(--a2-ink-4)">({high.count})</span>
+            </label>
+          )}
         </div>
 
         <div className="grid flex-1 content-start gap-4 overflow-y-auto p-4">
@@ -665,12 +693,20 @@ function GradeDialog({
             <span className="a2-t-sm text-(--a2-ink-3)">
               AI 점수 <b className="a2-num text-(--a2-ink)">{pointOf(it.ai)}점</b>
             </span>
-            <span className="a2-mono a2-t-sm font-semibold" style={{ color: "var(--a2-danger)" }}>
+            <span className="a2-mono a2-t-sm font-semibold" style={{ color: sure ? "var(--a2-ok)" : "var(--a2-danger)" }}>
               확신도 {it.confidence.toFixed(2)}
             </span>
             <button type="button" className="a2-btn a2-btn-sm" onClick={() => (whyHasUrl && !whyOpen ? onWhy() : setWhy(true))}>
               근거 보기
             </button>
+            {sure &&
+              (score === null || score === pointOf(it.ai) ? (
+                <span className="a2-t-xs text-(--a2-ink-3)">AI 점수로 확정된 문항입니다. 고칠 때만 점수를 누르세요.</span>
+              ) : (
+                <span className="a2-t-xs font-semibold" style={{ color: "var(--a2-warn)" }}>
+                  AI {pointOf(it.ai)}점 → {score}점으로 고칩니다. 리포트에 고친 점수가 들어갑니다.
+                </span>
+              ))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 a2-t-sm font-semibold text-(--a2-ink)">점수</span>
@@ -765,12 +801,23 @@ function WhyDialog({
               <span className="a2-t-sm font-semibold" style={{ color: toneOf(item.ai) }}>
                 {rubric[item.ai].label} · {pointOf(item.ai)}점
               </span>
-              <span className="a2-mono a2-t-sm font-semibold" style={{ color: "var(--a2-danger)" }}>
-                확신도 {item.confidence.toFixed(2)}
-              </span>
-              <span className="a2-t-xs" style={{ color: "var(--a2-danger)" }}>
-                {ROUTE_CUT} 미만이라 사람이 확인합니다
-              </span>
+              {item.confidence >= ROUTE_CUT ? (
+                <>
+                  <span className="a2-mono a2-t-sm font-semibold" style={{ color: "var(--a2-ok)" }}>
+                    확신도 {item.confidence.toFixed(2)}
+                  </span>
+                  <span className="a2-t-xs text-(--a2-ink-3)">{ROUTE_CUT} 이상이라 AI 점수로 확정되었습니다</span>
+                </>
+              ) : (
+                <>
+                  <span className="a2-mono a2-t-sm font-semibold" style={{ color: "var(--a2-danger)" }}>
+                    확신도 {item.confidence.toFixed(2)}
+                  </span>
+                  <span className="a2-t-xs" style={{ color: "var(--a2-danger)" }}>
+                    {ROUTE_CUT} 미만이라 사람이 확인합니다
+                  </span>
+                </>
+              )}
             </FormRow>
             <FormRow label="근거">
               <span className="a2-t-sm text-(--a2-ink-2)">{item.why}</span>
