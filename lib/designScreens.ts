@@ -1665,6 +1665,20 @@ export const designScreens: DesignScreen[] = [
       { slug: "off", name: "음성 입력을 끈 문항", who: "학생", note: "「음성 입력」 단추가 서지 않는다" },
     ],
   },
+  {
+    id: "cbt-guard",
+    area: "design10",
+    zone: "exam",
+    name: "CBT · 부정행위 감지 팝업(2/20)",
+    wbs: "ADM-05-3",
+    real: "/exam/session/paid",
+    base: "/exam/session/paid/guard",
+    states: [
+      { slug: "", name: "감지 · 2/20", who: "학생", note: "감지한 행동 · 더해진 점수 · 누적 막대 · 「확인하고 계속 풀기」" },
+      { slug: "high", name: "기준 가까이 · 16/20", who: "학생", note: "막대가 주황 · 「4점 더 쌓이면 응시가 정지됩니다」" },
+      { slug: "stopped", name: "정지 · 20/20", who: "학생", note: "「더 이상 응시할 수 없습니다」 · 운영자에게 전달 · 「내 진단으로」" },
+    ],
+  },
 ];
 
 /** 상태의 주소 — /design/admin2/approvals/EX-2610-004/approve · /design2/admin2/items/IT-2702 */

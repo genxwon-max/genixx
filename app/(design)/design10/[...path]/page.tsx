@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { designPathsOf, findDesign } from "@/lib/designScreens";
 import ItemVoice from "@/components/design/screens/ItemVoice";
 import VoiceCbt from "@/components/design/screens/VoiceCbt";
+import GuardCbt from "@/components/design/screens/GuardCbt";
 import "@/app/(admin2)/admin2.css";
 
 /**
@@ -20,6 +21,7 @@ const mono = IBM_Plex_Mono({
 const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "item-voice": ItemVoice,
   "cbt-voice": VoiceCbt,
+  "cbt-guard": GuardCbt,
 };
 
 export const dynamicParams = false;
