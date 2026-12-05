@@ -1666,6 +1666,21 @@ export const designScreens: DesignScreen[] = [
     ],
   },
   {
+    id: "bank-delete",
+    area: "design10",
+    zone: "admin2",
+    name: "문항 은행 · 문항 선택 삭제",
+    wbs: "ADM-04",
+    real: "/admin2/items",
+    base: "/admin2/items/delete",
+    states: [
+      { slug: "", name: "목록", note: "표 위 「선택 삭제」 — 체크하기 전에는 꺼져 있다" },
+      { slug: "selected", name: "3개 선택", note: "지울 수 있는 둘 · 진행중 회차에 담긴 하나" },
+      { slug: "confirm", name: "삭제 확인 창", note: "지울 문항 · 삭제할 수 없는 문항(진행중 회차 검사지) · 함께 지워지는 것 · 되돌릴 수 없음" },
+      { slug: "done", name: "삭제 뒤", note: "표에서 빠지고 초록 띠로 알린다" },
+    ],
+  },
+  {
     id: "cbt-guard",
     area: "design10",
     zone: "exam",

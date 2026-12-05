@@ -291,6 +291,8 @@ export default function ItemBank({
   chosen: startChosen = [],
   hrefOf = similarHref,
   dates = false,
+  extraAction,
+  notice,
 }: {
   /** 늘어놓을 문항 — 디자인 보기만 넘긴다. 없으면 저장소의 문항 */
   items?: ItemDraft[];
@@ -300,6 +302,10 @@ export default function ItemBank({
   hrefOf?: (ids: string[]) => string;
   /** 구성(독립 · 세트) 칸과 맨 오른쪽 일시 · 수정일시 두 칸을 세운다 — 디자인 보기(/design8)만 켠다 */
   dates?: boolean;
+  /** 디자인 보기(/design10)만 — 표 위 단추 줄의 「비슷한 문항 만들기」 앞에 세울 것(「선택 삭제」) */
+  extraAction?: (p: { chosen: string[]; clear: () => void }) => React.ReactNode;
+  /** 디자인 보기만 — 표 위에 띄울 알림 띠 */
+  notice?: React.ReactNode;
 } = {}) {
   const stored = useItems();
   const items = given ?? stored;
@@ -375,6 +381,8 @@ export default function ItemBank({
         ))}
       />
 
+      {notice}
+
       {/* ② 무엇부터 보나. 탭을 바꾸면 표를 새로 세운다 — 걸어 둔 검색어·거르개는
           그 목록에 맞춰 다시 고르는 것이 맞다 */}
       <DataTable
@@ -397,7 +405,9 @@ export default function ItemBank({
           labelOf: (r) => r.code || r.id,
         }}
         toolbarExtra={
-          chosen.length > 0 ? (
+          <>
+          {extraAction?.({ chosen, clear: () => setChosen([]) })}
+          {chosen.length > 0 ? (
             <Link href={hrefOf(chosen)} className="a2-btn a2-btn-primary">
               고른 {chosen.length}개로 비슷한 문항 만들기
             </Link>
@@ -405,7 +415,8 @@ export default function ItemBank({
             <span className="a2-btn" aria-disabled title="표에서 원본으로 쓸 문항을 체크로 고르세요">
               비슷한 문항 만들기
             </span>
-          )
+          )}
+          </>
         }
       />
     </>
