@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { designPathsOf, findDesign } from "@/lib/designScreens";
 import NoticeThumb from "@/components/design/screens/NoticeThumb";
 import InquiryKakao from "@/components/design/screens/InquiryKakao";
+import MathSymbolCbt from "@/components/design/screens/MathSymbolCbt";
 import "@/app/(admin2)/admin2.css";
 
 /**
@@ -20,6 +21,7 @@ const mono = IBM_Plex_Mono({
 const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "notice-thumb": NoticeThumb,
   "inquiry-kakao": InquiryKakao,
+  "cbt-math-symbol": MathSymbolCbt,
 };
 
 export const dynamicParams = false;

@@ -101,6 +101,7 @@ export function Sheet({
   onSubmit = noop,
   wall,
   next,
+  onAnswer = noop,
 }: {
   /** 번호를 매기는 차례 */
   order: Question[];
@@ -138,6 +139,8 @@ export function Sheet({
   wall?: ReactNode;
   /** 하단 바의 「다음」 자리에 대신 세울 단추 — 끝 화면의 「회원가입」 */
   next?: ReactNode;
+  /** 답을 쓸 때 — 넘기면 답 칸에 실제로 써진다(/design11 수학 기호). 넘기지 않으면 답은 고정이다 */
+  onAnswer?: (q: Question, value: number | string) => void;
 }) {
   const screen = screens[Math.min(at, screens.length - 1)];
   const question = screen[0];
@@ -167,7 +170,7 @@ export function Sheet({
                   q={q}
                   num={order.indexOf(q) + 1}
                   value={answers[q.id]}
-                  onAnswer={noop}
+                  onAnswer={(v) => onAnswer(q, v)}
                   watermark={watermark}
                   matchPick={matchPick}
                   marked={marks?.includes(q.id)}

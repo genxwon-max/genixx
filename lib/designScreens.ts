@@ -82,7 +82,7 @@ export type DesignState = {
  *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
- *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널(사용자 요청)
+ *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판(사용자 요청)
  */
 export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11";
 
@@ -1735,6 +1735,20 @@ export const designScreens: DesignScreen[] = [
     base: "/support/inquiry/kakao",
     states: [
       { slug: "", name: "1:1 문의 · 카카오톡 문의 · 푸터 QR", who: "누구나", note: "오른쪽 칸 이메일 아래 노란 「카카오톡으로 문의하기」 · QR · 푸터 오른쪽에 같은 QR" },
+    ],
+  },
+  {
+    id: "cbt-math-symbol",
+    area: "design11",
+    zone: "exam",
+    name: "CBT · 수학 기호 열기 / 닫기",
+    wbs: "EXM-03",
+    real: "/exam/session/paid",
+    base: "/exam/session/paid/math-symbol",
+    states: [
+      { slug: "", name: "닫힘", who: "학생", note: "문제 칸 오른쪽 아래 「√x 수학 기호 열기」" },
+      { slug: "open", name: "열림 · 기호 판", who: "학생", note: "연산 · 비교 · 분수와 거듭제곱 · 도형과 단위 — 누르면 마지막 답 칸의 커서 자리에 들어감" },
+      { slug: "typed", name: "기호로 식과 풀이를 쓴 모습", who: "학생", note: "□×3−4=20 · □=24÷3=8" },
     ],
   },
 ];
