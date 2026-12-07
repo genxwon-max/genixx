@@ -6,6 +6,7 @@ import NoticeThumb from "@/components/design/screens/NoticeThumb";
 import InquiryKakao from "@/components/design/screens/InquiryKakao";
 import MathSymbolCbt from "@/components/design/screens/MathSymbolCbt";
 import FinalSurveyEmail from "@/components/design/screens/FinalSurveyEmail";
+import ReportFullLink from "@/components/design/screens/ReportFullLink";
 import { StudentAnswersReport } from "@/components/design/screens/StudentAnswerKey";
 import "@/app/(admin2)/admin2.css";
 
@@ -26,6 +27,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "cbt-math-symbol": MathSymbolCbt,
   "final-survey-email": FinalSurveyEmail,
   "answers-report-link": StudentAnswersReport,
+  "report-full-link": ReportFullLink,
 };
 
 export const dynamicParams = false;

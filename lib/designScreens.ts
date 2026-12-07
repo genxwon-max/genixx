@@ -82,7 +82,7 @@ export type DesignState = {
  *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
- *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판, 최종 제출 학부모 설문 이메일, 정답과 해설의 리포트 단추(사용자 요청)
+ *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판, 최종 제출 학부모 설문 이메일, 정답과 해설의 리포트 단추, 리포트 승인의 「정밀본 보기」 이동 링크(사용자 요청)
  */
 export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11";
 
@@ -1775,6 +1775,19 @@ export const designScreens: DesignScreen[] = [
     base: "/student/answers/2026-3/e4/report",
     states: [
       { slug: "", name: "정오표 · 채점이 끝난 뒤", who: "학생 · 유료", note: "오른쪽 아래 「맞춤 학습」 위에 「진단 결과」가 함께 떠서 같이 움직인다" },
+    ],
+  },
+  {
+    id: "report-full-link",
+    area: "design11",
+    zone: "admin2",
+    name: "리포트 승인 · 일정 바꾸기 · 「정밀본 보기」 이동 링크",
+    wbs: "EXP-08",
+    real: "/admin2/reports/approval",
+    base: "/admin2/reports/approval/full-link",
+    states: [
+      { slug: "", name: "일정 바꾸기 창 · 결제 화면(기본)", who: "최상위 관리자", popup: true, note: "요약본 · 정밀본 일정 아래 「정밀본 보기」 이동 — 결제 화면(기본) · 링크 직접 넣기" },
+      { slug: "link", name: "일정 바꾸기 창 · 설문 링크를 넣은 모습", who: "최상위 관리자", popup: true, note: "링크 칸 · 누르면 새 탭으로 · 결제로 돌리려면 「결제 화면 (기본)」" },
     ],
   },
 ];

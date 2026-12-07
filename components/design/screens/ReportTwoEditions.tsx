@@ -455,7 +455,16 @@ function PlanPick({ name, value, onChange }: { name: string; value: Plan; onChan
   );
 }
 
-function ScheduleDialog({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
+export function ScheduleDialog({
+  onClose,
+  onSave,
+  children,
+}: {
+  onClose: () => void;
+  onSave: () => void;
+  /** 두 판의 일정 아래에 더 둘 칸 — /design11이 「정밀본 보기」 이동 링크를 넣는다. 넘기지 않으면 없다 */
+  children?: React.ReactNode;
+}) {
   /* 요약본 1일 · 정밀본 3일로 고친 모습으로 연다 — 저장하면 그 뒤 목록으로 */
   const [summary, setSummary] = useState<Plan>(after.summary);
   const [full, setFull] = useState<Plan>(after.full);
@@ -482,6 +491,7 @@ function ScheduleDialog({ onClose, onSave }: { onClose: () => void; onSave: () =
             <FormRow label="정밀본" req>
               <PlanPick name="정밀본" value={full} onChange={setFull} />
             </FormRow>
+            {children}
           </div>
           <ul className="grid gap-1 border-t border-(--a2-line) px-4 py-3 a2-t-sm text-(--a2-ink-2)">
             <li>· 이미 나간 요약본 · 정밀본은 그대로입니다.</li>
