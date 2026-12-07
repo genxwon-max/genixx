@@ -158,6 +158,11 @@ export function StudentAnswersScreen({ state }: { state: string }) {
   );
 }
 
+/** /design11 — 채점이 끝난 정오표 · 「맞춤 학습」 위에 「진단 결과」 단추(2026-12-07 요청) */
+export function StudentAnswersReport() {
+  return <PaidSheet graded reviewAt={null} report="/design/student/results/2026-3/e4" />;
+}
+
 /* ───────────────────────── 목록 ───────────────────────── */
 
 function List({ empty = false }: { empty?: boolean }) {
@@ -208,7 +213,10 @@ function PaidSheet({
   reviewAt,
   graded = false,
   alt,
+  report,
 }: {
+  /** 「진단 결과」 단추가 갈 곳 — /design11이 넘긴다 */
+  report?: string;
   /** 처음 펴 둘 과목 — 사진 답안과 긴 글이 있는 수학을 바로 여는 주소가 따로 있다 */
   subject?: SubjectId;
   coachOpen?: boolean;
@@ -237,6 +245,7 @@ function PaidSheet({
         record={flow ? flow.record : flowRecords.q3}
         bank={flow ? flow.bank : undefined}
         grades={graded ? flowGrades : undefined}
+        report={report}
         student={flowStudent.name}
         submitted={fact.finalized}
         initialSubject={flow ? flow.at.subject : subject}

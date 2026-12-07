@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import {
   answerCsv,
   answerCsvHead,
@@ -95,7 +96,10 @@ export function AnswerSheet({
   coach: coachFrom,
   review: reviewFrom,
   bank,
+  report,
 }: {
+  /** 「진단 결과」가 갈 곳 — 넘기면 「맞춤 학습」 위에 단추가 떠서 같이 움직인다(/design11). 넘기지 않으면 없다 */
+  report?: string;
   row: Registration;
   record: ExamRecord;
   /** 이 진단이 쓴 문항 목록 — 넘기지 않으면 기본 문항이다(lib/answerKey.ts의 linesOf) */
@@ -195,11 +199,29 @@ export function AnswerSheet({
         </p>
       </div>
 
-      {/* ── 맞춤 학습 — 오른쪽 아래에 떠 있다. 좁은 화면에서는 아래 메뉴 줄 위로 올린다 ── */}
+      {/* ── 맞춤 학습 — 오른쪽 아래에 떠 있다. 좁은 화면에서는 아래 메뉴 줄 위로 올린다.
+            report가 있으면 그 위에 「진단 결과」 단추가 함께 떠서 같이 움직인다(2026-12-07 요청) ── */}
+      <div className="no-print fixed bottom-[5.25rem] right-5 z-10 flex flex-col items-end gap-2.5 md:right-8 lg:bottom-8">
+      {report && (
+        <Link
+          href={report}
+          className="inline-flex items-center gap-2 rounded-full border border-soft-primary bg-white px-6 py-3.5 text-[15px] font-bold text-soft-primary shadow-float transition-colors hover:bg-soft-primary-soft"
+        >
+          <svg aria-hidden viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none">
+            <path
+              d="M4 16V9m4 7V5m4 11v-5m4 5V7"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+          진단 결과
+        </Link>
+      )}
       <button
         type="button"
         onClick={openCoach}
-        className="no-print fixed bottom-[5.25rem] right-5 z-10 inline-flex items-center gap-2 rounded-full bg-soft-primary px-6 py-3.5 text-[15px] font-bold text-white shadow-float transition-colors hover:bg-soft-primary-dark md:right-8 lg:bottom-8"
+        className="inline-flex items-center gap-2 rounded-full bg-soft-primary px-6 py-3.5 text-[15px] font-bold text-white shadow-float transition-colors hover:bg-soft-primary-dark"
       >
         <svg aria-hidden viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none">
           <path
@@ -212,6 +234,7 @@ export function AnswerSheet({
         </svg>
         맞춤 학습
       </button>
+      </div>
       {coach && (
         <CoachDialog
           record={record}

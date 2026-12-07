@@ -82,7 +82,7 @@ export type DesignState = {
  *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
- *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판(사용자 요청)
+ *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판, 최종 제출 학부모 설문 이메일, 정답과 해설의 리포트 단추(사용자 요청)
  */
 export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11";
 
@@ -1749,6 +1749,32 @@ export const designScreens: DesignScreen[] = [
       { slug: "", name: "닫힘", who: "학생", note: "문제 칸 오른쪽 아래 「√x 수학 기호 열기」" },
       { slug: "open", name: "열림 · 기호 판", who: "학생", note: "연산 · 비교 · 분수와 거듭제곱 · 도형과 단위 — 누르면 마지막 답 칸의 커서 자리에 들어감" },
       { slug: "typed", name: "기호로 식과 풀이를 쓴 모습", who: "학생", note: "□×3−4=20 · □=24÷3=8" },
+    ],
+  },
+  {
+    id: "final-survey-email",
+    area: "design11",
+    zone: "student",
+    name: "최종 제출 · 학부모 설문 이메일로 보내기",
+    wbs: "v4/new/32",
+    real: "/student/exams/[회차]/[학년]",
+    base: "/student/exams/2026-4/e4/final/email",
+    states: [
+      { slug: "", name: "빈 칸", who: "학생 · 유료", popup: true, note: "이메일 칸이 휴대폰 위 · 휴대폰 「인증」은 꺼짐(파일럿 뒤 사용)" },
+      { slug: "filled", name: "이메일을 적은 뒤", who: "학생 · 유료", popup: true, note: "「이메일로 보내기」가 눌린다" },
+      { slug: "sent", name: "보낸 뒤", who: "학생 · 유료", popup: true, note: "「링크 보냄」 · 다시 보내기" },
+    ],
+  },
+  {
+    id: "answers-report-link",
+    area: "design11",
+    zone: "student",
+    name: "정답과 해설 · 맞춤 학습 위 「진단 결과」 단추",
+    wbs: "없음",
+    real: "/student/answers/[회차]/[학년]",
+    base: "/student/answers/2026-3/e4/report",
+    states: [
+      { slug: "", name: "정오표 · 채점이 끝난 뒤", who: "학생 · 유료", note: "오른쪽 아래 「맞춤 학습」 위에 「진단 결과」가 함께 떠서 같이 움직인다" },
     ],
   },
 ];

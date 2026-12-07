@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { fitSlots } from "@/lib/answerSlots";
 import { flattenSets, joinBlanks, type ExamSet, type Question } from "@/lib/exam";
 import { slotQuestion, slotSet } from "@/lib/examDesign";
+import { ExamSettings, type ExamPaper, type ExamTextScale } from "@/components/exam/ExamSession";
 import ExamFrame from "../ExamFrame";
 import { MATCH_REMAIN, NAME, Sheet, matchMeta, slotAt, slotBefore, slotOrder, slotScreens } from "./ExamSessions";
 
@@ -126,6 +127,9 @@ function Bench({ open, typed }: { open: boolean; typed: boolean }) {
   const [answers, setAnswers] = useState<Record<string, number | string>>(() =>
     typed ? { ...slotBefore, [mathQ.id]: joinBlanks(["□×3−4=20", "□×3=20+4=24\n□=24÷3=8"]) } : slotBefore,
   );
+  const [gear, setGear] = useState(false);
+  const [scale, setScale] = useState<ExamTextScale>("base");
+  const [paper, setPaper] = useState<ExamPaper>("white");
   return (
     <>
       <Sheet
@@ -137,6 +141,20 @@ function Bench({ open, typed }: { open: boolean; typed: boolean }) {
         answers={answers}
         lastLabel="제출하기"
         onAnswer={(q, value) => setAnswers((cur) => ({ ...cur, [q.id]: value }))}
+        textScale={scale}
+        paper={paper}
+        /* 하단 바 왼쪽 끝 톱니바퀴(화면 설정)는 design10 CBT 그대로 둔다(2026-12-07 요청) */
+        settings={
+          <ExamSettings
+            open={gear}
+            onOpenChange={setGear}
+            scale={scale}
+            onScale={setScale}
+            paper={paper}
+            onPaper={setPaper}
+            onExit={() => setGear(false)}
+          />
+        }
       />
       <SymbolPad startOpen={open} />
     </>
