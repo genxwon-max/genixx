@@ -14,9 +14,16 @@ import { d4, groupOf, realOf } from "./paths";
  *
  * 홈(/design4/home)은 틀 없이 그대로 그린다.
  */
-export default function Frame4({ children }: { children: React.ReactNode }) {
+export default function Frame4({
+  children,
+  at,
+}: {
+  children: React.ReactNode;
+  /** 실제 주소를 직접 줄 때 — /design11처럼 /design4 밖에서 이 틀을 빌려 쓰는 디자인 화면 */
+  at?: string;
+}) {
   const pathname = usePathname();
-  const real = realOf(pathname);
+  const real = at ?? realOf(pathname);
   if (real === "/") return <>{children}</>;
 
   const { group, here } = groupOf(real);

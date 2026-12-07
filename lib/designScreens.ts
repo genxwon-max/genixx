@@ -82,8 +82,9 @@ export type DesignState = {
  *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
+ *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1706,6 +1707,34 @@ export const designScreens: DesignScreen[] = [
       { slug: "", name: "채점하기 창 · 기본(0.75 미만만)", who: "최상위 관리자", popup: true, note: "디자인 9와 같다 · 문항 줄 오른쪽에 「확신도 0.75 이상 문항도 보기」 체크(꺼짐)" },
       { slug: "on", name: "체크를 켠 뒤 · AI 확정 문항", who: "최상위 관리자", popup: true, note: "「AI 확정」 칸 뒤로 점선 단추 · AI 점수가 골라져 있음 · 「고칠 때만 점수를 누르세요」" },
       { slug: "on/fix", name: "AI 확정 문항 점수를 고친 모습", who: "최상위 관리자", popup: true, note: "「AI 2점 → 1점으로 고칩니다」 · 고친 문항 단추에 ✎" },
+    ],
+  },
+  /* ── design11 — 새 공지 · 썸네일 · 링크 새 탭 / 현재 탭(2026-12-07 요청) ── */
+  {
+    id: "notice-thumb",
+    area: "design11",
+    zone: "admin2",
+    name: "새 공지 · 썸네일 · 링크 열기 방식",
+    wbs: "ADM-15",
+    real: "/admin2/notices/new",
+    base: "/admin2/notices/new",
+    states: [
+      { slug: "", name: "빈 폼", who: "최상위 관리자", note: "「썸네일」(이미지 올리기) · 「링크」(주소 · 현재 탭 / 새 탭) 칸이 더해짐" },
+      { slug: "filled", name: "채운 폼 · 바깥 주소 · 새 탭", who: "최상위 관리자", note: "썸네일 미리보기 · 바꾸기 · 지우기 · https:// 주소는 새 탭으로 바뀜" },
+      { slug: "inner", name: "사이트 안 주소 · 현재 탭", who: "최상위 관리자", note: "/로 시작하는 주소 · 현재 탭에서 열기" },
+      { slug: "preview", name: "미리보기 · 사용자 팝업", who: "최상위 관리자", popup: true, note: "썸네일이 팝업을 채우고 · 누르면 링크를 새 탭에서 엶" },
+    ],
+  },
+  {
+    id: "inquiry-kakao",
+    area: "design11",
+    zone: "site",
+    name: "1:1 문의 · 카카오톡 채널 제닉스",
+    wbs: "PUB-06-2",
+    real: "/support/inquiry",
+    base: "/support/inquiry/kakao",
+    states: [
+      { slug: "", name: "1:1 문의 · 카카오톡 문의 · 푸터 QR", who: "누구나", note: "오른쪽 칸 이메일 아래 노란 「카카오톡으로 문의하기」 · QR · 푸터 오른쪽에 같은 QR" },
     ],
   },
 ];
