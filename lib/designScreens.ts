@@ -82,9 +82,10 @@ export type DesignState = {
  *   design9  2026-12-03 회원 채점 다듬기 — 채점은 선택, 확신도 0.75 미만 문항이 있는 답안지 · 그 문항만 점수 입력,
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
+ *   design15 2026-12-09 보호자 홈 「학생으로 진단할까요?」 창 다듬기 — 지킬 것을 왼쪽 정렬 상자로 · 짧은 말 · 같은 너비 단추(사용자 요청)
  *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판, 최종 제출 학부모 설문 이메일, 정답과 해설의 리포트 단추, 리포트 승인의 「정밀본 보기」 이동 링크(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11" | "design15";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1707,6 +1708,21 @@ export const designScreens: DesignScreen[] = [
       { slug: "", name: "채점하기 창 · 기본(0.75 미만만)", who: "최상위 관리자", popup: true, note: "디자인 9와 같다 · 문항 줄 오른쪽에 「확신도 0.75 이상 문항도 보기」 체크(꺼짐)" },
       { slug: "on", name: "체크를 켠 뒤 · AI 확정 문항", who: "최상위 관리자", popup: true, note: "「AI 확정」 칸 뒤로 점선 단추 · AI 점수가 골라져 있음 · 「고칠 때만 점수를 누르세요」" },
       { slug: "on/fix", name: "AI 확정 문항 점수를 고친 모습", who: "최상위 관리자", popup: true, note: "「AI 2점 → 1점으로 고칩니다」 · 고친 문항 단추에 ✎" },
+    ],
+  },
+  /* ── design15 — 보호자 홈 「학생으로 진단할까요?」 창 다듬기(2026-12-09 요청) ── */
+  {
+    id: "child-direct-dialog",
+    area: "design15",
+    zone: "my",
+    name: "보호자 홈 · 학생으로 진단할까요? 창",
+    wbs: "ACC-03",
+    real: "/my",
+    base: "/my",
+    states: [
+      { slug: "", name: "보호자 홈 · 「진단하기」", who: "보호자" },
+      { slug: "before", name: "지금 창(고치기 전)", who: "보호자", popup: true, note: "본문이 가운데 정렬이라 점(•)이 왼쪽에 따로 떨어지고 줄마다 시작이 다름" },
+      { slug: "confirm", name: "고친 창", who: "보호자", popup: true, note: "제목 · 한 줄 안내는 가운데 · 지킬 것 세 줄은 회색 상자 안 왼쪽 정렬 + 체크 · 짧은 말 · 취소 / 학생 화면 열기 같은 너비" },
     ],
   },
   /* ── design11 — 새 공지 · 썸네일 · 링크 새 탭 / 현재 탭(2026-12-07 요청) ── */
