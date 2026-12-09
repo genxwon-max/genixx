@@ -143,7 +143,7 @@ function Results() {
               <td className={td}>
                 <span className="block text-soft-ink">전문가 확인 중</span>
                 <span className="mt-0.5 block text-[13px] font-semibold text-soft-primary">
-                  {DUE} 나옴
+                  {DUE}
                 </span>
                 <Link
                   href={to("detail")}
@@ -318,7 +318,7 @@ function Home() {
           <p className="text-[15px] font-bold text-soft-ink">결과 리포트</p>
           <p className="mt-1 text-[13px] text-soft-muted">발행 상태와 열람</p>
           <p className="mt-3 rounded-[8px] bg-soft-primary/10 px-3 py-2 text-[13px] text-soft-ink">
-            <b>{KID.name}</b> · 전문가 확인 중 · <b className="text-soft-primary">{DUE} 나옴</b>
+            <b>{KID.name}</b> · 전문가 확인 중 · <b className="text-soft-primary">{DUE}</b>
           </p>
         </Link>
         <div className={`${panel} p-5`}>
