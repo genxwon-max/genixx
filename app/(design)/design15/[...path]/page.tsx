@@ -4,6 +4,7 @@ import { designPathsOf, findDesign } from "@/lib/designScreens";
 import ChildDirectDialog from "@/components/design/screens/ChildDirectDialog";
 import FinalAfter from "@/components/design/screens/FinalAfter";
 import ResultWait from "@/components/design/screens/ResultWait";
+import StudentColumns from "@/components/design/screens/StudentColumns";
 
 /**
  * 디자인 보기 15 (/design15/…) — /design12/[...path]와 같은 일을 한다. 주소를 받아 그 화면 컴포넌트에
@@ -13,6 +14,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "child-direct-dialog": ChildDirectDialog,
   "final-after": FinalAfter,
   "result-wait": ResultWait,
+  "student-columns": StudentColumns,
 };
 
 export const dynamicParams = false;
