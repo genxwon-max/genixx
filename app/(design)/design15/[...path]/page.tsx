@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { designPathsOf, findDesign } from "@/lib/designScreens";
 import ChildDirectDialog from "@/components/design/screens/ChildDirectDialog";
+import FinalAfter from "@/components/design/screens/FinalAfter";
 
 /**
  * 디자인 보기 15 (/design15/…) — /design12/[...path]와 같은 일을 한다. 주소를 받아 그 화면 컴포넌트에
@@ -9,6 +10,7 @@ import ChildDirectDialog from "@/components/design/screens/ChildDirectDialog";
  */
 const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "child-direct-dialog": ChildDirectDialog,
+  "final-after": FinalAfter,
 };
 
 export const dynamicParams = false;
