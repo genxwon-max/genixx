@@ -29,14 +29,14 @@ const surveyHref = "/design2/survey/guardian";
 
 const DIAG = "2026 4분기 초등 4학년 진단";
 const SUBMITTED = "10월 11일(일) 15:20";
-const DUE = "10월 20일(화)쯤";
+const DUE = "10월 20일(화) 이내";
 
 type StepState = "done" | "now" | "wait";
 const steps = (ready: boolean): { k: string; when: string; s: StepState }[] => [
   { k: "제출", when: "10.11", s: "done" },
   { k: "채점", when: ready ? "10.14" : "지금", s: ready ? "done" : "now" },
   { k: "전문가 확인", when: ready ? "10.19" : "", s: ready ? "done" : "wait" },
-  { k: "리포트 발행", when: ready ? "10.20" : DUE.replace("쯤", ""), s: ready ? "done" : "wait" },
+  { k: "리포트 발행", when: ready ? "10.20" : "10.20 이내", s: ready ? "done" : "wait" },
 ];
 
 function Steps({ ready = false }: { ready?: boolean }) {
