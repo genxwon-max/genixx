@@ -4,6 +4,7 @@ import { designPathsOf, findDesign } from "@/lib/designScreens";
 import ChildDirectDialog from "@/components/design/screens/ChildDirectDialog";
 import FinalAfter from "@/components/design/screens/FinalAfter";
 import ResultWait from "@/components/design/screens/ResultWait";
+import ResumeFirst from "@/components/design/screens/ResumeFirst";
 import StudentColumns from "@/components/design/screens/StudentColumns";
 
 /**
@@ -14,6 +15,7 @@ const screens: Record<string, React.ComponentType<{ state: string }>> = {
   "child-direct-dialog": ChildDirectDialog,
   "final-after": FinalAfter,
   "result-wait": ResultWait,
+  "resume-first": ResumeFirst,
   "student-columns": StudentColumns,
 };
 
