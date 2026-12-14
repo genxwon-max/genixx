@@ -83,9 +83,10 @@ export type DesignState = {
  *            「진단 채점」 화면을 없애고 채점 창의 「근거 보기」 창으로, 리포트 승인에서 요약본 · 정밀본을 따로 발행(사용자 요청)
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
  *   design15 2026-12-09 보호자 홈 「학생으로 진단할까요?」 창 다듬기 — 지킬 것을 왼쪽 정렬 상자로 · 짧은 말 · 같은 너비 단추, 최종 제출 뒤 결과는 언제 · 어디서 보나 · 지금 할 일 안내, 보호자 결과 리포트 「전문가 확인 중」에 나오는 날 · 보는 법, 홈 · 학생 탭 학생 목록 칸 맞추기, 풀던 과목이 있으면 「진단 시작」 대신 「이어서 풀기」부터 하라는 창(사용자 요청)
+ *   design16 2026-12-12 리포트를 섹션으로 나누어 만들기 — 해석 템플릿 = 섹션 하나(글 · 가로/세로 막대 · 육각형 · 표 · 이미지 …, 항목 · 글꼴 · 제목/본문 크기 · 제목 표시), 조립 규칙 = 오른쪽 템플릿을 A4 쪽에 끌어다 놓고 크기를 바꾸는 편집 화면, 정밀본 17쪽 · 요약본 3쪽 · 시스템 설정 알림(사용자 요청)
  *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판, 최종 제출 학부모 설문 이메일, 정답과 해설의 리포트 단추, 리포트 승인의 「정밀본 보기」 이동 링크(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11" | "design15";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11" | "design15" | "design16";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1862,6 +1863,76 @@ export const designScreens: DesignScreen[] = [
     states: [
       { slug: "", name: "일정 바꾸기 창 · 결제 화면(기본)", who: "최상위 관리자", popup: true, note: "요약본 · 정밀본 일정 아래 「정밀본 보기」 이동 — 결제 화면(기본) · 링크 직접 넣기" },
       { slug: "link", name: "일정 바꾸기 창 · 설문 링크를 넣은 모습", who: "최상위 관리자", popup: true, note: "링크 칸 · 누르면 새 탭으로 · 결제로 돌리려면 「결제 화면 (기본)」" },
+    ],
+  },
+  /* ── design16 — 리포트를 섹션으로 나누어 만들기(2026-12-12 요청) ── */
+  {
+    id: "report-builder",
+    area: "design16",
+    zone: "admin2",
+    name: "조립 규칙 · 리포트 배치",
+    wbs: "v4/new/11 · 사이트맵 ADM-08-4",
+    real: "/admin2/reports/rules",
+    base: "/admin2/reports/rules",
+    states: [
+      { slug: "", name: "정밀본 · 결과 요약 쪽", who: "최상위 관리자", note: "왼쪽 쪽 목록 · 가운데 A4 · 오른쪽 해석 템플릿 — 누르거나 끌어다 놓기 · 선을 끌어 크기 바꾸기 · 되돌리기" },
+      { slug: "section", name: "섹션을 고른 모습", who: "최상위 관리자", note: "육각형 그래프 · 너비 · 높이 · 새 줄 · 넣는 때 · 글꼴 · 크기 · 항목 — 이 자리에만 걸린다" },
+      { slug: "drag", name: "템플릿을 끌어다 놓는 중", who: "최상위 관리자", note: "놓일 자리가 파란 점선으로 뜨고 나머지가 밀린다" },
+      { slug: "over", name: "한 쪽을 넘친 모습", who: "최상위 관리자", note: "빨간 선 · 「넘친 섹션을 새 쪽으로」" },
+      { slug: "cover", name: "표지", who: "최상위 관리자", note: "남색 바탕 · 로고 · 제목 · 응시 정보도 섹션" },
+      { slug: "brief", name: "요약본", who: "최상위 관리자", note: "3쪽 · 한눈에 보기 · 교과별 결과 · 집에서 할 일 · 정밀본과 따로 조합" },
+      { slug: "bring", name: "정밀본에서 쪽 가져오기 창", who: "최상위 관리자", popup: true, note: "여러 쪽을 골라 요약본에 넣는다 · 반대로도 된다 · 섹션은 「고른 섹션」에서" },
+      { slug: "preview", name: "전체 미리 보기 · 정밀본 17쪽", who: "최상위 관리자", note: "인쇄 · PDF" },
+      { slug: "preview/brief", name: "전체 미리 보기 · 요약본 3쪽", who: "최상위 관리자" },
+    ],
+  },
+  {
+    id: "section-templates",
+    area: "design16",
+    zone: "admin2",
+    name: "해석 템플릿 · 섹션",
+    wbs: "v4/new/11 · 사이트맵 ADM-08-1",
+    real: "/admin2/reports/templates · /admin2/reports/templates/[섹션]",
+    base: "/admin2/reports/templates",
+    states: [
+      { slug: "", name: "섹션 목록", who: "최상위 관리자", note: "모양 · 이름 · 종류 · 부분 · 내용(AI 생성/학생 값/변하지 않음) · 제목 표시 · 쓰는 곳 · 줄을 누르면 고치기" },
+      { slug: "add", name: "섹션 추가 창", who: "최상위 관리자", popup: true, note: "종류 21가지 · 글은 AI 생성 / 변하지 않는 글 · 그래프는 들어갈 값" },
+      { slug: "b-text", name: "고치기 · 글", who: "최상위 관리자", note: "AI 생성 / 변하지 않는 글 · 써야 할 내용 · 예시 · 최대 길이 · 제목/본문 글꼴과 크기" },
+      { slug: "b-hbar", name: "고치기 · 가로 막대 그래프", who: "최상위 관리자", note: "막대마다 이름 · 값 · 최대 · 기준선 · 단위 · 색 · 열 칸 눈금" },
+      { slug: "b-vbar", name: "고치기 · 세로 막대 그래프", who: "최상위 관리자" },
+      { slug: "b-radar", name: "고치기 · 육각형 그래프", who: "최상위 관리자", note: "꼭짓점마다 들어갈 값 · 숫자는 예시 · 꼭짓점 수만큼 모양이 바뀐다" },
+      { slug: "b-table", name: "고치기 · 표", who: "최상위 관리자", note: "줄 · 칸 더하기 · 칸 너비 · 꼬리표" },
+      { slug: "b-image", name: "고치기 · 이미지", who: "최상위 관리자", note: "파일 고르기 · 맞춤 · 사진 설명" },
+      { slug: "v-dots", name: "고치기 · 점 비교 그래프", who: "최상위 관리자", note: "학생과 보호자 설문" },
+      { slug: "a-chips", name: "고치기 · 문항 분포", who: "최상위 관리자" },
+      { slug: "s-strong", name: "고치기 · 목록", who: "최상위 관리자" },
+      { slug: "v-cards", name: "고치기 · 카드 묶음", who: "최상위 관리자" },
+    ],
+  },
+  {
+    id: "settings-alerts",
+    area: "design16",
+    zone: "admin2",
+    name: "시스템 설정 · 알림",
+    wbs: "ADM-13",
+    real: "/admin2/settings",
+    base: "/admin2/settings",
+    states: [
+      { slug: "alerts", name: "알림", who: "최상위 관리자", note: "카카오 · 메일 · SMS 활성 · 비활성 · 진단 생성 시 · 학생 진단 시작 · 진단 리포트 생성 시" },
+      { slug: "alerts/saved", name: "알림 · 저장 뒤", who: "최상위 관리자" },
+    ],
+  },
+  {
+    id: "report-ai-prompt",
+    area: "design16",
+    zone: "admin2",
+    name: "AI 리포트 프롬프트",
+    wbs: "ADM-13-1 · EXP-08",
+    real: "/admin2/ai/[업무]",
+    base: "/admin2/ai/report",
+    states: [
+      { slug: "", name: "AI 칸 · 프롬프트와 첨부 파일", who: "최상위 관리자", note: "다른 AI 프롬프트 화면과 같은 모양 · AI마다 맨 아래에 파일 첨부 · 1번 글쓰기 · 2번 확인하기" },
+      { slug: "try", name: "예시로 써 보기", who: "최상위 관리자", note: "AI가 읽은 것(써야 할 내용 · 예시 · 파일 · 학생 자료)과 쓴 글을 나란히" },
     ],
   },
 ];
