@@ -15,6 +15,7 @@ import {
   protocol,
   rubric,
 } from "@/lib/expertStore";
+import type { ReactNode } from "react";
 import { DescList, Panel } from "@/components/admin2/ui";
 import { row } from "./rows";
 
@@ -42,7 +43,8 @@ const rubricText = (["full", "partial", "none"] as const)
    나중에 다른 역할이 열리면 이 줄이 저절로 따라 바뀌어야 한다. */
 const selfReview = staffRoles.filter((r) => maySelfReview(r.id)).map((r) => r.short);
 
-export default function QualityPanel() {
+/** cut — 확신도 칸을 바꿔 끼울 때(디자인 16 · 고칠 수 있는 칸). 안 주면 지금처럼 숫자만 보인다. */
+export default function QualityPanel({ cut }: { cut?: ReactNode } = {}) {
   const itemsWaiting = useItems().filter((i) => i.state === "submitted").length;
 
   return (
@@ -51,9 +53,11 @@ export default function QualityPanel() {
         rows={[
           row(
             "저신뢰 자동 라우팅",
-            <>
-              확신도 <span className="a2-num">{ROUTE_CUT.toFixed(2)}</span> 미만은 사람에게
-            </>,
+            cut ?? (
+              <>
+                확신도 <span className="a2-num">{ROUTE_CUT.toFixed(2)}</span> 미만은 사람에게
+              </>
+            ),
             "lib/expertStore.ts",
           ),
           row(

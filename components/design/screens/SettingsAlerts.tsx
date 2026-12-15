@@ -88,7 +88,12 @@ export default function SettingsAlerts({ state }: { state: string }) {
   const [saved, setSaved] = useState(start);
   const [v, setV] = useState(start);
   const [done, setDone] = useState(state === "alerts/saved");
-  const dirty = !same(v, saved);
+  /* 채점 확신도 — 이 값 미만인 문항은 사람이 채점한다 */
+  const [cutSaved, setCutSaved] = useState("0.75");
+  const [cut, setCut] = useState("0.75");
+  const cutNum = Number(cut);
+  const cutBad = cut.trim() === "" || !(cutNum > 0 && cutNum < 1);
+  const dirty = !same(v, saved) || cut !== cutSaved;
 
   const patch = (id: string, next: Partial<Alerts[string]>) => {
     setDone(false);
@@ -102,7 +107,7 @@ export default function SettingsAlerts({ state }: { state: string }) {
       <Body>
         {done && (
           <p className="a2-note mb-3" style={{ borderLeftColor: "var(--a2-ok)" }}>
-            <b className="text-(--a2-ink)">알림 설정을 저장했습니다.</b>
+            <b className="text-(--a2-ink)">설정을 저장했습니다.</b>
           </p>
         )}
 
@@ -144,7 +149,30 @@ export default function SettingsAlerts({ state }: { state: string }) {
             />
           </Panel>
 
-          <QualityPanel />
+          <QualityPanel
+            cut={
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                확신도
+                <input
+                  className="a2-input a2-num w-20!"
+                  type="number"
+                  inputMode="decimal"
+                  min={0.05}
+                  max={0.95}
+                  step={0.05}
+                  value={cut}
+                  aria-label="채점 확신도"
+                  aria-invalid={cutBad}
+                  onChange={(e) => {
+                    setDone(false);
+                    setCut(e.target.value);
+                  }}
+                />
+                미만은 사람에게
+                {cutBad && <span className="a2-t-xs text-(--a2-danger)">0과 1 사이 값을 넣어 주세요.</span>}
+              </span>
+            }
+          />
 
           <Panel title="권한·개인정보" meta="열람 규칙은 화면이 아니라 코드가 강제한다">
             <DescList
@@ -282,17 +310,24 @@ export default function SettingsAlerts({ state }: { state: string }) {
         <div className="sticky bottom-0 z-10 -mx-3 mt-3 border-t border-(--a2-line) bg-(--a2-panel)/95 px-3 py-2.5 backdrop-blur">
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <span className="mr-auto a2-t-xs text-(--a2-ink-4)">
-              {dirty ? "저장하지 않은 변경이 있습니다." : "알림 설정 마지막 수정 2026-12-14 10:20 · 박서준"}
+              {dirty ? "저장하지 않은 변경이 있습니다." : "마지막 수정 2026-12-14 10:20 · 박서준"}
             </span>
-            <button type="button" className="a2-btn" disabled={!dirty} onClick={() => setV(saved)}>
+            <button type="button" className="a2-btn" disabled={!dirty}
+              onClick={() => {
+                setV(saved);
+                setCut(cutSaved);
+              }}
+            >
               취소
             </button>
             <button
               type="button"
               className="a2-btn a2-btn-primary"
-              disabled={!dirty}
+              disabled={!dirty || cutBad}
               onClick={() => {
                 setSaved(v);
+                setCutSaved(String(cutNum));
+                setCut(String(cutNum));
                 setDone(true);
               }}
             >
