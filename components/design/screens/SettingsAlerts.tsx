@@ -169,7 +169,6 @@ export default function SettingsAlerts({ state }: { state: string }) {
                   }}
                 />
                 미만은 사람에게
-                {cutBad && <span className="a2-t-xs text-(--a2-danger)">0과 1 사이 값을 넣어 주세요.</span>}
               </span>
             }
           />

@@ -15,13 +15,14 @@ import type { ReactNode } from "react";
  * page.tsx(서버)와 QualityPanel.tsx(클라이언트) 양쪽이 같은 줄 모양을 써야 해서
  * 지시자 없는 파일로 따로 뺐다 — 한쪽에 두면 다른 쪽이 경계를 넘어 가져오게 된다.
  */
+/** src가 빈 문자열이면 경로를 붙이지 않는다(디자인 16 · 고칠 수 있는 칸). */
 export function row(k: string, v: ReactNode, src: string) {
   return {
     k,
     v: (
       <span className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 flex-1">{v}</span>
-        <span className="a2-mono a2-t-xs shrink-0 text-(--a2-ink-4)">{src}</span>
+        {src && <span className="a2-mono a2-t-xs shrink-0 text-(--a2-ink-4)">{src}</span>}
       </span>
     ),
   };

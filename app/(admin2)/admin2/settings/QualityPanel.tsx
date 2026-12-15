@@ -58,7 +58,7 @@ export default function QualityPanel({ cut }: { cut?: ReactNode } = {}) {
                 확신도 <span className="a2-num">{ROUTE_CUT.toFixed(2)}</span> 미만은 사람에게
               </>
             ),
-            "lib/expertStore.ts",
+            cut ? "" : "lib/expertStore.ts",
           ),
           row(
             "AI-인간 일치도 목표",
