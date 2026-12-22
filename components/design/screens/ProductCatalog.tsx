@@ -8,10 +8,12 @@ import { Body, FormRow, PageHead, Panel, Status, Tab, Tag } from "@/components/a
 import ConsoleFrame from "../ConsoleFrame";
 import {
   campDates,
+  campDays,
   describe,
   kindLabel,
   modeLabel,
   partsOf,
+  regionLabel,
   payKinds,
   payProducts,
   separatePrice,
@@ -22,6 +24,7 @@ import {
   type PayKind,
   type PayProduct,
   type PayState,
+  type Region,
 } from "./shopItems";
 
 /**
@@ -29,7 +32,8 @@ import {
  *
  * 지금 admin.mojai.kr에서 바꾼 것
  *   종류      응시권 · 리포트 · 묶음 상품 · 정기 구독 → 응시권 · 패키지 · 맞춤학습 · 상담 · 캠프
- *   캠프      구성 대신 일정(시작일 · 몇 박) · 장소 · 정원
+ *   캠프      구성 대신 국내 · 해외, 일정(시작일 ~ 끝나는 날 · 몇 박) · 장소 · 정원
+ *   캠프 혜택  새 칸. 캠프 추가(결제할 때 캠프를 골라 그 값을 더한다) · 캠프 우선 선발
  *   구성      새 칸. 결제하면 학생에게 무엇을 몇 회 주는지 — 이 값대로 이용권이 생긴다
  *   이용 기간  새 칸. 결제일부터 몇 개월
  * 정가 · 한 줄 소개 · 대표 이미지 · 상세 내용 · 판매 기간은 지금 화면의 칸 그대로다.
@@ -41,6 +45,10 @@ const to = designLinks("product-catalog");
 const tones = { draft: "muted", selling: "ok", hidden: "warn", ended: "muted" } as const;
 const states: PayState[] = ["draft", "selling", "hidden", "ended"];
 const danger = { color: "var(--a2-danger)" };
+
+const kindOf = (p: PayProduct) => (p.camp ? `캠프 · ${regionLabel[p.camp.region]}` : kindLabel(p.kind));
+
+const perks = (p: PayProduct) => [p.campAdd && "캠프 추가", p.priority && "우선 선발"].filter(Boolean).join(" · ");
 
 const cols: Col<PayProduct>[] = [
   {
@@ -54,8 +62,16 @@ const cols: Col<PayProduct>[] = [
       </Link>
     ),
   },
-  { key: "kind", head: "종류", width: "6rem", nowrap: true, value: (p) => kindLabel(p.kind), cell: (p) => <Tag>{kindLabel(p.kind)}</Tag> },
+  { key: "kind", head: "종류", width: "6rem", nowrap: true, value: kindOf, cell: (p) => <Tag>{kindOf(p)}</Tag> },
   { key: "parts", head: "구성", value: describe, cell: describe },
+  {
+    key: "priority",
+    head: "캠프 혜택",
+    width: "10rem",
+    nowrap: true,
+    value: perks,
+    cell: (p) => perks(p) || "—",
+  },
   {
     key: "price",
     head: "판매가",
@@ -149,12 +165,12 @@ const digits = (v: string) => {
 const blank: PayProduct = { id: "", kind: "ticket", name: "", ticket: 1, study: 0, counsel: 0, mode: null, price: null, months: null, state: "draft" };
 
 /** 종류를 바꾸면 그 종류의 처음 구성으로 */
-const startParts: Record<PayKind, Pick<PayProduct, "ticket" | "study" | "counsel" | "mode" | "camp">> = {
-  ticket: { ticket: 1, study: 0, counsel: 0, mode: null, camp: undefined },
-  package: { ticket: 4, study: 0, counsel: 0, mode: null, camp: undefined },
-  study: { ticket: 0, study: 15, counsel: 0, mode: null, camp: undefined },
-  counsel: { ticket: 0, study: 0, counsel: 1, mode: "online", camp: undefined },
-  camp: { ticket: 0, study: 0, counsel: 0, mode: null, camp: { place: "", start: "", nights: null, seats: null } },
+const startParts: Record<PayKind, Pick<PayProduct, "ticket" | "study" | "counsel" | "mode" | "camp" | "campAdd" | "priority">> = {
+  ticket: { ticket: 1, study: 0, counsel: 0, mode: null, camp: undefined, campAdd: false, priority: false },
+  package: { ticket: 4, study: 0, counsel: 0, mode: null, camp: undefined, campAdd: false, priority: false },
+  study: { ticket: 0, study: 15, counsel: 0, mode: null, camp: undefined, campAdd: false, priority: false },
+  counsel: { ticket: 0, study: 0, counsel: 1, mode: "online", camp: undefined, campAdd: false, priority: false },
+  camp: { ticket: 0, study: 0, counsel: 0, mode: null, camp: { region: "domestic", place: "", start: "", end: "", nights: null, seats: null }, campAdd: false, priority: false },
 };
 
 function Edit({ row }: { row?: PayProduct }) {
@@ -171,14 +187,24 @@ function Edit({ row }: { row?: PayProduct }) {
   const camp = f.camp;
   const setCamp = (patch: Partial<Camp>) => camp && set({ camp: { ...camp, ...patch } });
 
+  const days = camp ? campDays(camp) : null;
+  /* 날짜를 바꾸면 몇 박은 하루 적은 수로 채운다. 8박 10일처럼 다르면 고쳐 적는다 */
+  const setDates = (patch: Partial<Pick<Camp, "start" | "end">>) => {
+    if (!camp) return;
+    const n = campDays({ ...camp, ...patch });
+    setCamp({ ...patch, nights: n === null ? null : n - 1 });
+  };
+
   const save = () => {
     const bad: string[] = [];
     if (!f.name.trim()) bad.push("상품명을 넣어 주세요.");
     if (!camp && partsOf(f).length === 0) bad.push("구성을 1회 이상 넣어 주세요.");
-    if (f.kind === "package" && partsOf(f).length === 1) bad.push("패키지는 두 가지 이상을 묶어 주세요.");
+    if (camp?.start && camp.end && days === null) bad.push("끝나는 날이 시작일보다 빠릅니다.");
+    if (camp && days !== null && camp.nights !== null && camp.nights >= days) bad.push(`${days}일 일정은 ${days - 1}박까지 됩니다.`);
+    if (f.kind === "package" && partsOf(f).length < 2) bad.push("패키지는 두 가지 이상을 묶어 주세요.");
     if (f.state === "selling") {
       if (!f.price) bad.push("판매중으로 바꾸려면 판매가를 넣어 주세요.");
-      if (camp && (!camp.start || camp.nights === null || !camp.place.trim() || !camp.seats))
+      if (camp && (days === null || camp.nights === null || !camp.place.trim() || !camp.seats))
         bad.push("판매중으로 바꾸려면 일정 · 장소 · 정원을 넣어 주세요.");
       if (f.counsel > 0 && !f.mode) bad.push("판매중으로 바꾸려면 상담 방식을 골라 주세요.");
     }
@@ -257,25 +283,48 @@ function Edit({ row }: { row?: PayProduct }) {
             </FormRow>
             {camp && (
               <>
-                <FormRow label="일정" req hint={camp.start && camp.nights !== null ? campDates(camp) : undefined}>
+                <FormRow label="캠프 구분" req>
+                  {(["domestic", "abroad"] as Region[]).map((r) => (
+                    <label key={r} className="a2-choice">
+                      <input
+                        type="radio"
+                        name="region"
+                        checked={camp.region === r}
+                        onChange={() => setCamp({ region: r })}
+                      />
+                      {regionLabel[r]}
+                    </label>
+                  ))}
+                </FormRow>
+                <FormRow label="일정" req hint={days !== null && camp.nights !== null ? campDates(camp) : undefined}>
                   <input
                     type="date"
                     className="a2-input max-w-40"
                     aria-label="시작일"
                     value={camp.start}
-                    onChange={(e) => setCamp({ start: e.target.value })}
+                    onChange={(e) => setDates({ start: e.target.value })}
                   />
-                  <span className="inline-flex items-center gap-1.5 a2-t-sm">
-                    부터
-                    <input
-                      className="a2-input a2-num w-16! text-right"
-                      aria-label="몇 박"
-                      inputMode="numeric"
-                      value={camp.nights ?? ""}
-                      onChange={(e) => setCamp({ nights: digits(e.target.value) })}
-                    />
-                    박{camp.nights !== null && ` ${camp.nights + 1}일`}
-                  </span>
+                  <span className="a2-t-sm text-(--a2-ink-3)">~</span>
+                  <input
+                    type="date"
+                    className="a2-input max-w-40"
+                    aria-label="끝나는 날"
+                    min={camp.start || undefined}
+                    value={camp.end}
+                    onChange={(e) => setDates({ end: e.target.value })}
+                  />
+                  {days !== null && days > 1 && (
+                    <span className="inline-flex items-center gap-1.5 a2-t-sm">
+                      <input
+                        className="a2-input a2-num w-16! text-right"
+                        aria-label="몇 박"
+                        inputMode="numeric"
+                        value={camp.nights ?? ""}
+                        onChange={(e) => setCamp({ nights: digits(e.target.value) })}
+                      />
+                      박 {days}일
+                    </span>
+                  )}
                 </FormRow>
                 <FormRow label="장소" req>
                   <input
@@ -305,6 +354,26 @@ function Edit({ row }: { row?: PayProduct }) {
                 {count("counsel", "상담(1시간)")}
               </span>
             </FormRow>
+            )}
+            {f.ticket > 0 && (
+              <FormRow label="캠프 혜택">
+                <label className="a2-choice">
+                  <input
+                    type="checkbox"
+                    checked={!!f.campAdd}
+                    onChange={(e) => set({ campAdd: e.target.checked })}
+                  />
+                  결제할 때 캠프 추가
+                </label>
+                <label className="a2-choice">
+                  <input
+                    type="checkbox"
+                    checked={!!f.priority}
+                    onChange={(e) => set({ priority: e.target.checked })}
+                  />
+                  캠프 우선 선발
+                </label>
+              </FormRow>
             )}
             {f.counsel > 0 && (
               <FormRow label="상담 방식" req>

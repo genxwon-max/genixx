@@ -27,11 +27,17 @@ export const stateLabel: Record<PayState, string> = {
 };
 
 /** 캠프 — 회수로 주는 이용권이 아니라 정해진 날 · 정해진 곳에 간다 */
+export type Region = "domestic" | "abroad";
+export const regionLabel: Record<Region, string> = { domestic: "국내", abroad: "해외" };
+
 export type Camp = {
+  region: Region;
   place: string;
   /** 시작일 — 2027-01-22. 비어 있으면 일정 미정 */
   start: string;
-  /** 몇 박 — 0이면 당일 */
+  /** 끝나는 날 */
+  end: string;
+  /** 몇 박 — 며칠인지는 날짜가 정한다. 비행기에서 자는 밤이 있으면 8박 10일처럼 하루 넘게 차이 난다 */
   nights: number | null;
   seats: number | null;
 };
@@ -50,22 +56,29 @@ export type PayProduct = {
   /** 이용 기간(개월) — 결제일부터 */
   months: number | null;
   state: PayState;
+  /** 종류가 캠프일 때의 일정 · 장소 · 정원 */
   camp?: Camp;
+  /** 결제할 때 캠프를 더 고를 수 있는 상품. 캠프마다 값이 달라 패키지 값에 넣지 않고 고른 캠프의 값을 더한다 */
+  campAdd?: boolean;
+  /** 캠프 우선 선발 — 응시권 4회가 든 상품의 혜택 */
+  priority?: boolean;
 };
 
 export const payProducts: PayProduct[] = [
   { id: "PRD-0002", kind: "ticket", name: "응시권 1회", ticket: 1, study: 0, counsel: 0, mode: null, price: 50000, months: 12, state: "selling" },
-  { id: "PRD-0003", kind: "ticket", name: "응시권 4회", ticket: 4, study: 0, counsel: 0, mode: null, price: 100000, months: 12, state: "selling" },
-  { id: "PRD-0004", kind: "package", name: "4회권 + 맞춤학습", ticket: 4, study: 10, counsel: 0, mode: null, price: 105000, months: 12, state: "selling" },
-  { id: "PRD-0005", kind: "package", name: "4회권 + 온라인 상담", ticket: 4, study: 0, counsel: 1, mode: "online", price: 189000, months: 12, state: "selling" },
-  { id: "PRD-0006", kind: "package", name: "4회권 + 오프라인 상담", ticket: 4, study: 0, counsel: 1, mode: "offline", price: 250000, months: 12, state: "selling" },
-  { id: "PRD-0007", kind: "package", name: "4회권 + 온라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "online", price: 198000, months: 12, state: "selling" },
-  { id: "PRD-0008", kind: "package", name: "4회권 + 오프라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "offline", price: 259000, months: 12, state: "selling" },
+  { id: "PRD-0003", kind: "ticket", name: "응시권 4회", ticket: 4, study: 0, counsel: 0, mode: null, price: 100000, months: 12, state: "selling", priority: true, campAdd: true },
+  { id: "PRD-0004", kind: "package", name: "4회권 + 맞춤학습", ticket: 4, study: 10, counsel: 0, mode: null, price: 105000, months: 12, state: "selling", priority: true, campAdd: true },
+  { id: "PRD-0005", kind: "package", name: "4회권 + 온라인 상담", ticket: 4, study: 0, counsel: 1, mode: "online", price: 189000, months: 12, state: "selling", priority: true, campAdd: true },
+  { id: "PRD-0006", kind: "package", name: "4회권 + 오프라인 상담", ticket: 4, study: 0, counsel: 1, mode: "offline", price: 250000, months: 12, state: "selling", priority: true, campAdd: true },
+  { id: "PRD-0007", kind: "package", name: "4회권 + 온라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "online", price: 198000, months: 12, state: "selling", priority: true, campAdd: true },
+  { id: "PRD-0008", kind: "package", name: "4회권 + 오프라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "offline", price: 259000, months: 12, state: "selling", priority: true, campAdd: true },
   { id: "PRD-0009", kind: "study", name: "맞춤학습 15회", ticket: 0, study: 15, counsel: 0, mode: null, price: 10000, months: 12, state: "selling" },
   { id: "PRD-0010", kind: "counsel", name: "온라인 상담 1시간", ticket: 0, study: 0, counsel: 1, mode: "online", price: 100000, months: 12, state: "selling" },
   { id: "PRD-0011", kind: "counsel", name: "오프라인 상담 1시간", ticket: 0, study: 0, counsel: 1, mode: "offline", price: 200000, months: 12, state: "selling" },
-  /* 캠프 — 가격은 받지 못했다. 일정 · 장소 · 정원은 자리를 보이려고 적은 예시 */
-  { id: "PRD-0012", kind: "camp", name: "모두의재능 캠프", ticket: 0, study: 0, counsel: 0, mode: null, price: null, months: null, state: "draft", camp: { place: "경기 가평(예시)", start: "2027-01-22", nights: 2, seats: 30 } },
+  /* 캠프 — 캠프 하나가 상품 하나이고 값도 저마다 다르다. 이름 · 가격 · 일정 · 장소 · 정원은 모두 지어낸 예시(실제 값은 받지 못했다) */
+  { id: "PRD-0012", kind: "camp", name: "국내 캠프 · 가평(예시)", ticket: 0, study: 0, counsel: 0, mode: null, price: 390000, months: null, state: "selling", camp: { region: "domestic", place: "경기 가평", start: "2027-01-22", end: "2027-01-24", nights: 2, seats: 30 } },
+  { id: "PRD-0013", kind: "camp", name: "국내 캠프 · 제주(예시)", ticket: 0, study: 0, counsel: 0, mode: null, price: 690000, months: null, state: "selling", camp: { region: "domestic", place: "제주 서귀포", start: "2027-02-15", end: "2027-02-19", nights: 4, seats: 24 } },
+  { id: "PRD-0014", kind: "camp", name: "해외 캠프 · 싱가포르(예시)", ticket: 0, study: 0, counsel: 0, mode: null, price: 3200000, months: null, state: "selling", camp: { region: "abroad", place: "싱가포르", start: "2027-07-26", end: "2027-08-04", nights: 8, seats: 20 } },
 ];
 
 export const won = (v: number | null) => (v === null ? "가격 미정" : `${v.toLocaleString("ko-KR")}원`);
@@ -81,7 +94,18 @@ export function partsOf(p: Parts): string[] {
   ].filter((x): x is string => !!x);
 }
 
-export const stayLabel = (nights: number) => (nights === 0 ? "당일" : `${nights}박 ${nights + 1}일`);
+/** 시작일부터 끝나는 날까지 며칠 — 날짜가 비었거나 거꾸로면 null */
+export function campDays(c: Pick<Camp, "start" | "end">): number | null {
+  if (!c.start || !c.end || c.end < c.start) return null;
+  return (Date.parse(c.end) - Date.parse(c.start)) / 86_400_000 + 1;
+}
+
+/** 「8박 10일」 · 「당일」 */
+export function stayLabel(c: Camp): string {
+  const days = campDays(c);
+  if (days === null || c.nights === null) return "일정 미정";
+  return days === 1 ? "당일" : `${c.nights}박 ${days}일`;
+}
 
 /** 이용 기한 — 결제한 날에서 그 개월 뒤 같은 날까지. 같은 날이 없는 달이면 그 달 마지막 날 */
 export function untilDate(paidOn: string, months: number): string {
@@ -91,27 +115,30 @@ export function untilDate(paidOn: string, months: number): string {
 }
 export const dot = (iso: string) => iso.replace(/-/g, ".");
 
-/** 캠프 일정 — 「2027.01.22(금) – 01.24(일) · 2박 3일」 */
+/** 캠프 일정 — 「2027.07.26(월) – 08.04(수) · 8박 10일」 */
 export function campDates(c: Camp): string {
-  if (!c.start || c.nights === null) return "일정 미정";
-  const day = (add: number) => {
-    const d = new Date(`${c.start}T00:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + add);
-    return { iso: d.toISOString().slice(0, 10).replace(/-/g, "."), week: "일월화수목금토"[d.getUTCDay()] };
-  };
-  const from = day(0);
-  const till = day(c.nights);
-  const same = from.iso.slice(0, 4) === till.iso.slice(0, 4);
-  const range = c.nights === 0 ? "" : ` – ${same ? till.iso.slice(5) : till.iso}(${till.week})`;
-  return `${from.iso}(${from.week})${range} · ${stayLabel(c.nights)}`;
+  if (campDays(c) === null || c.nights === null) return "일정 미정";
+  const week = (iso: string) => "일월화수목금토"[new Date(`${iso}T00:00:00Z`).getUTCDay()];
+  const from = `${dot(c.start)}(${week(c.start)})`;
+  if (c.start === c.end) return `${from} · 당일`;
+  const end = c.start.slice(0, 4) === c.end.slice(0, 4) ? c.end.slice(5) : c.end;
+  return `${from} – ${dot(end)}(${week(c.end)}) · ${stayLabel(c)}`;
 }
 
+export const campProducts = payProducts.filter((p) => p.kind === "camp");
+
+/** 한 사람 값 — 상품에 함께 고른 캠프를 더한다. 하나라도 가격 미정이면 null */
+export const sumPrice = (p: PayProduct, camp: PayProduct | null) =>
+  p.price === null || camp?.price === null ? null : p.price + (camp?.price ?? 0);
+
 /** 목록 한 줄 — 캠프는 일정과 장소, 나머지는 구성 */
-export const describe = (p: PayProduct) =>
-  p.camp ? `${campDates(p.camp)} · ${p.camp.place || "장소 미정"}` : partsOf(p).join(" + ");
+export function describe(p: PayProduct): string {
+  if (p.camp) return `${campDates(p.camp)} · ${p.camp.place || "장소 미정"}`;
+  return partsOf(p).join(" + ");
+}
 
 /** 따로 살 때의 값 — 같은 회수의 낱개 상품이 하나라도 없으면 null */
-export function separatePrice(p: Parts): number | null {
+export function separatePrice(p: PayProduct): number | null {
   const single = (kind: PayKind, ok: (x: PayProduct) => boolean) =>
     payProducts.find((x) => x.kind === kind && ok(x))?.price ?? null;
   const prices = [
