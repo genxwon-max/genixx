@@ -8,8 +8,8 @@ import SectionTitle from "@/components/exam/SectionTitle";
 import { StepBar } from "@/components/account/StepFlow";
 import { card, listTd, listTh } from "@/components/account/ui";
 import DashFrame from "../DashFrame";
-import { TODAY, leftOf, lotsOf, paidCamp, paidProduct, payFor, pickStudents, pickedStudents, students } from "./payPeople";
-import { campDates, campProducts, describe, dot, kindLabel, partsOf, payKinds, payProducts, sumPrice, untilDate, won, type PayKind, type PayProduct } from "./shopItems";
+import { TODAY, leftOf, lotsOf, paidProduct, payFor, pickStudents, pickedStudents, students } from "./payPeople";
+import { campDates, describe, dot, kindLabel, partsOf, payKinds, payProducts, untilDate, won, type PayKind } from "./shopItems";
 
 /**
  * 결제 · 응시권 · 패키지 · 맞춤학습 · 상담 (실제 주소 /my/payments) — 디자인 20(2026-12-22 요청).
@@ -22,7 +22,7 @@ import { campDates, campProducts, describe, dot, kindLabel, partsOf, payKinds, p
  *     완료 화면을 거치지 않고 바로 그 목록으로 간다(StudentTicketApply).
  *   같은 학년만 함께 결제 → 학년이 달라도 함께. 응시권에는 학년이 없고, 학년은 접수할 때 맞춘다.
  *   상품을 고르기 전 「무료」 → 「—」.
- *   캠프 → 따로 결제하거나, 응시권 4회 · 패키지를 고를 때 「캠프 추가」로 더한다. 값은 고른 캠프의 것을 더한다.
+ *   캠프 → 캠프만 따로 결제한다. 다른 상품과 묶지 않고, 4회권이 든 상품은 캠프 우선 선발을 준다.
  *   결제 수단 고르기 → 없앴다. 결제사가 KG이니시스 하나라 고를 것이 없고, 카드 종류는
  *     「결제하기」를 누르면 열리는 KG이니시스 창에서 고른다.
  * ⚠ 시안이다. 결제창은 열리지 않는다.
@@ -194,20 +194,15 @@ function Checkout({ first }: { first: PayKind | "all" }) {
   const router = useRouter();
   const [cat, setCat] = useState<PayKind | "all">(first);
   const [productId, setProductId] = useState("");
-  const [campId, setCampId] = useState("");
   const [agree, setAgree] = useState(false);
 
   const who = pickedStudents();
   const groups = payKinds.filter((k) => cat === "all" || k.id === cat);
   const product = payProducts.find((p) => p.id === productId) ?? null;
-  const camp = campProducts.find((c) => c.id === campId) ?? null;
-  const each = product && sumPrice(product, camp);
-  const total = each === null ? null : each * who.length;
-  const amount = (p: PayProduct) => (p.price === null ? won(null) : `${won(p.price)} × ${who.length}명`);
+  const total = product?.price == null ? null : product.price * who.length;
 
   const choose = (id: string) => {
     setProductId(id);
-    setCampId("");
     setAgree(false);
   };
 
@@ -283,37 +278,6 @@ function Checkout({ first }: { first: PayKind | "all" }) {
                             {won(p.price)}
                           </span>
                         </label>
-                        {on && p.campAdd && (
-                          <fieldset className="border-t border-slate-100 px-4 py-4 sm:px-5">
-                            <legend className="sr-only">캠프 추가</legend>
-                            <p aria-hidden className="mb-1.5 text-[13px] font-bold text-soft-ink">
-                              캠프 추가
-                            </p>
-                            {[null, ...campProducts].map((c) => (
-                              <label key={c?.id ?? "none"} className="flex cursor-pointer items-start gap-3 py-2">
-                                <input
-                                  type="radio"
-                                  name="camp"
-                                  checked={campId === (c?.id ?? "")}
-                                  onChange={() => {
-                                    setCampId(c?.id ?? "");
-                                    setAgree(false);
-                                  }}
-                                  className="mt-0.5 h-4 w-4 accent-[#365eef]"
-                                />
-                                <span className="min-w-0 flex-1 text-[14px] text-soft-ink">
-                                  {c ? c.name : "추가 안 함"}
-                                  {c && <span className="mt-0.5 block text-[13px] text-soft-muted">{describe(c)}</span>}
-                                </span>
-                                {c && (
-                                  <span className={`shrink-0 text-[14px] tabular-nums ${c.price === null ? "text-soft-muted" : "font-semibold text-soft-ink"}`}>
-                                    {c.price === null ? won(null) : `+ ${won(c.price)}`}
-                                  </span>
-                                )}
-                              </label>
-                            ))}
-                          </fieldset>
-                        )}
                       </li>
                     );
                   })}
@@ -329,13 +293,7 @@ function Checkout({ first }: { first: PayKind | "all" }) {
             <dl className="space-y-2.5 px-5 py-4 text-[13.5px]">
               <Row k="학생" v={who.map((s) => s.name).join(" · ")} />
               <Row k="상품" v={product?.name ?? "—"} />
-              <Row k="상품 금액" v={product ? amount(product) : "—"} />
-              {camp && (
-                <>
-                  <Row k="캠프" v={camp.name} />
-                  <Row k="캠프 금액" v={amount(camp)} />
-                </>
-              )}
+              <Row k="금액" v={product ? (product.price === null ? won(null) : `${won(product.price)} × ${who.length}명`) : "—"} />
               <Row k="결제 수단" v="KG이니시스" />
               <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <dt className="font-semibold text-soft-ink">최종 결제금액</dt>
@@ -345,7 +303,7 @@ function Checkout({ first }: { first: PayKind | "all" }) {
             <div className="border-t border-slate-100 px-5 py-4">
               {product?.months && (
                 <p className="mb-3 text-[13px] leading-[1.7] text-soft-ink">
-                  {camp && "캠프를 뺀 이용권은 "}결제일부터 <b>{product.months}개월 안에</b> 사용해야 합니다.
+                  결제일부터 <b>{product.months}개월 안에</b> 사용해야 합니다.
                 </p>
               )}
               <label className="flex cursor-pointer items-start gap-2.5">
@@ -369,7 +327,7 @@ function Checkout({ first }: { first: PayKind | "all" }) {
                 className={`${primary} mt-4 w-full`}
                 onClick={() => {
                   if (!product) return;
-                  payFor(product, camp);
+                  payFor(product);
                   router.push(product.ticket > 0 && who.length === 1 ? enter("paid") : to("done"));
                 }}
               >
@@ -390,8 +348,7 @@ function Checkout({ first }: { first: PayKind | "all" }) {
 
 function Done() {
   const p = paidProduct();
-  const added = paidCamp();
-  const camp = p.camp ?? added?.camp;
+  const camp = p.camp;
   const who = pickedStudents();
   return (
     <section className={`${card} mx-auto max-w-[36rem] px-6 py-10 text-center`}>
@@ -399,7 +356,6 @@ function Done() {
       <dl className="mx-auto mt-6 max-w-[24rem] space-y-2.5 text-[14px]">
         <Row k="상품" v={`${kindLabel(p.kind)} · ${p.name}`} />
         <Row k="학생" v={who.map((s) => s.name).join(" · ")} />
-        {added && <Row k="추가한 캠프" v={added.name} />}
         {camp && (
           <>
             <Row k="캠프 일정" v={campDates(camp)} />
@@ -410,7 +366,7 @@ function Done() {
           <Row k={who.length > 1 ? "학생마다 받은 이용권" : "받은 이용권"} v={partsOf(p).join(" · ")} />
         )}
         {p.months && <Row k="이용 기한" v={`${dot(untilDate(TODAY, p.months))}까지`} />}
-        <Row k="결제 금액" v={won((sumPrice(p, added) ?? 0) * who.length)} />
+        <Row k="결제 금액" v={won((p.price ?? 0) * who.length)} />
       </dl>
       <div className="mt-8 flex flex-wrap justify-center gap-2.5">
         <Link href={to()} className={outline}>

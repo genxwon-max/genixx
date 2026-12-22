@@ -10,8 +10,8 @@ import { applyAction } from "@/components/exam/ApplyFlow";
 import { CatalogView } from "@/components/exam/ExamCatalog";
 import { Head } from "@/components/student/self";
 import DashFrame, { dashPeople } from "../DashFrame";
-import { TODAY, applyWith, leftOf, lotsOf, paidCamp, paidProduct, pickStudents, students } from "./payPeople";
-import { describe, dot, sumPrice, untilDate, won } from "./shopItems";
+import { TODAY, applyWith, leftOf, lotsOf, paidProduct, pickStudents, students } from "./payPeople";
+import { describe, dot, untilDate, won } from "./shopItems";
 import { flowRound } from "./studentFlow";
 
 /**
@@ -35,7 +35,6 @@ export default function StudentTicketApply({ state }: { state: string }) {
   const router = useRouter();
   const student = students.find((s) => s.id === state) ?? students[0];
   const paid = state === "paid" ? paidProduct() : null;
-  const camp = paid && paidCamp();
   const [used, setUsed] = useState(student.used);
   const [left, setLeft] = useState(leftOf(student, "ticket"));
   const soon = lotsOf(student, "ticket")[0];
@@ -66,9 +65,8 @@ export default function StudentTicketApply({ state }: { state: string }) {
 
       {paid && (
         <p role="status" className="mb-6 rounded-[12px] border border-soft-line bg-white px-5 py-3.5 text-[14px] text-soft-ink">
-          <b>결제가 끝났습니다.</b> {describe(paid)}
-          {camp && ` + ${camp.name}`} · {won(sumPrice(paid, camp))}
-          {paid.months && ` · ${camp ? "이용권은 " : ""}${dot(untilDate(TODAY, paid.months))}까지 사용`}
+          <b>결제가 끝났습니다.</b> {describe(paid)} · {won(paid.price)}
+          {paid.months && ` · ${dot(untilDate(TODAY, paid.months))}까지 사용`}
         </p>
       )}
 

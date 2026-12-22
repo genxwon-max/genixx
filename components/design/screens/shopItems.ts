@@ -58,20 +58,18 @@ export type PayProduct = {
   state: PayState;
   /** 종류가 캠프일 때의 일정 · 장소 · 정원 */
   camp?: Camp;
-  /** 결제할 때 캠프를 더 고를 수 있는 상품. 캠프마다 값이 달라 패키지 값에 넣지 않고 고른 캠프의 값을 더한다 */
-  campAdd?: boolean;
   /** 캠프 우선 선발 — 응시권 4회가 든 상품의 혜택 */
   priority?: boolean;
 };
 
 export const payProducts: PayProduct[] = [
   { id: "PRD-0002", kind: "ticket", name: "응시권 1회", ticket: 1, study: 0, counsel: 0, mode: null, price: 50000, months: 12, state: "selling" },
-  { id: "PRD-0003", kind: "ticket", name: "응시권 4회", ticket: 4, study: 0, counsel: 0, mode: null, price: 100000, months: 12, state: "selling", priority: true, campAdd: true },
-  { id: "PRD-0004", kind: "package", name: "4회권 + 맞춤학습", ticket: 4, study: 10, counsel: 0, mode: null, price: 105000, months: 12, state: "selling", priority: true, campAdd: true },
-  { id: "PRD-0005", kind: "package", name: "4회권 + 온라인 상담", ticket: 4, study: 0, counsel: 1, mode: "online", price: 189000, months: 12, state: "selling", priority: true, campAdd: true },
-  { id: "PRD-0006", kind: "package", name: "4회권 + 오프라인 상담", ticket: 4, study: 0, counsel: 1, mode: "offline", price: 250000, months: 12, state: "selling", priority: true, campAdd: true },
-  { id: "PRD-0007", kind: "package", name: "4회권 + 온라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "online", price: 198000, months: 12, state: "selling", priority: true, campAdd: true },
-  { id: "PRD-0008", kind: "package", name: "4회권 + 오프라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "offline", price: 259000, months: 12, state: "selling", priority: true, campAdd: true },
+  { id: "PRD-0003", kind: "ticket", name: "응시권 4회", ticket: 4, study: 0, counsel: 0, mode: null, price: 100000, months: 12, state: "selling", priority: true },
+  { id: "PRD-0004", kind: "package", name: "4회권 + 맞춤학습", ticket: 4, study: 10, counsel: 0, mode: null, price: 105000, months: 12, state: "selling", priority: true },
+  { id: "PRD-0005", kind: "package", name: "4회권 + 온라인 상담", ticket: 4, study: 0, counsel: 1, mode: "online", price: 189000, months: 12, state: "selling", priority: true },
+  { id: "PRD-0006", kind: "package", name: "4회권 + 오프라인 상담", ticket: 4, study: 0, counsel: 1, mode: "offline", price: 250000, months: 12, state: "selling", priority: true },
+  { id: "PRD-0007", kind: "package", name: "4회권 + 온라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "online", price: 198000, months: 12, state: "selling", priority: true },
+  { id: "PRD-0008", kind: "package", name: "4회권 + 오프라인 상담 + 맞춤학습", ticket: 4, study: 10, counsel: 1, mode: "offline", price: 259000, months: 12, state: "selling", priority: true },
   { id: "PRD-0009", kind: "study", name: "맞춤학습 15회", ticket: 0, study: 15, counsel: 0, mode: null, price: 10000, months: 12, state: "selling" },
   { id: "PRD-0010", kind: "counsel", name: "온라인 상담 1시간", ticket: 0, study: 0, counsel: 1, mode: "online", price: 100000, months: 12, state: "selling" },
   { id: "PRD-0011", kind: "counsel", name: "오프라인 상담 1시간", ticket: 0, study: 0, counsel: 1, mode: "offline", price: 200000, months: 12, state: "selling" },
@@ -124,12 +122,6 @@ export function campDates(c: Camp): string {
   const end = c.start.slice(0, 4) === c.end.slice(0, 4) ? c.end.slice(5) : c.end;
   return `${from} – ${dot(end)}(${week(c.end)}) · ${stayLabel(c)}`;
 }
-
-export const campProducts = payProducts.filter((p) => p.kind === "camp");
-
-/** 한 사람 값 — 상품에 함께 고른 캠프를 더한다. 하나라도 가격 미정이면 null */
-export const sumPrice = (p: PayProduct, camp: PayProduct | null) =>
-  p.price === null || camp?.price === null ? null : p.price + (camp?.price ?? 0);
 
 /** 목록 한 줄 — 캠프는 일정과 장소, 나머지는 구성 */
 export function describe(p: PayProduct): string {

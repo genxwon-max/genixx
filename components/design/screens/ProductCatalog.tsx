@@ -33,7 +33,7 @@ import {
  * 지금 admin.mojai.kr에서 바꾼 것
  *   종류      응시권 · 리포트 · 묶음 상품 · 정기 구독 → 응시권 · 패키지 · 맞춤학습 · 상담 · 캠프
  *   캠프      구성 대신 국내 · 해외, 일정(시작일 ~ 끝나는 날 · 몇 박) · 장소 · 정원
- *   캠프 혜택  새 칸. 캠프 추가(결제할 때 캠프를 골라 그 값을 더한다) · 캠프 우선 선발
+ *   혜택      새 칸. 캠프 우선 선발
  *   구성      새 칸. 결제하면 학생에게 무엇을 몇 회 주는지 — 이 값대로 이용권이 생긴다
  *   이용 기간  새 칸. 결제일부터 몇 개월
  * 정가 · 한 줄 소개 · 대표 이미지 · 상세 내용 · 판매 기간은 지금 화면의 칸 그대로다.
@@ -47,8 +47,6 @@ const states: PayState[] = ["draft", "selling", "hidden", "ended"];
 const danger = { color: "var(--a2-danger)" };
 
 const kindOf = (p: PayProduct) => (p.camp ? `캠프 · ${regionLabel[p.camp.region]}` : kindLabel(p.kind));
-
-const perks = (p: PayProduct) => [p.campAdd && "캠프 추가", p.priority && "우선 선발"].filter(Boolean).join(" · ");
 
 const cols: Col<PayProduct>[] = [
   {
@@ -66,11 +64,11 @@ const cols: Col<PayProduct>[] = [
   { key: "parts", head: "구성", value: describe, cell: describe },
   {
     key: "priority",
-    head: "캠프 혜택",
-    width: "10rem",
+    head: "혜택",
+    width: "8rem",
     nowrap: true,
-    value: perks,
-    cell: (p) => perks(p) || "—",
+    value: (p) => (p.priority ? "캠프 우선 선발" : ""),
+    cell: (p) => (p.priority ? "캠프 우선 선발" : "—"),
   },
   {
     key: "price",
@@ -165,12 +163,12 @@ const digits = (v: string) => {
 const blank: PayProduct = { id: "", kind: "ticket", name: "", ticket: 1, study: 0, counsel: 0, mode: null, price: null, months: null, state: "draft" };
 
 /** 종류를 바꾸면 그 종류의 처음 구성으로 */
-const startParts: Record<PayKind, Pick<PayProduct, "ticket" | "study" | "counsel" | "mode" | "camp" | "campAdd" | "priority">> = {
-  ticket: { ticket: 1, study: 0, counsel: 0, mode: null, camp: undefined, campAdd: false, priority: false },
-  package: { ticket: 4, study: 0, counsel: 0, mode: null, camp: undefined, campAdd: false, priority: false },
-  study: { ticket: 0, study: 15, counsel: 0, mode: null, camp: undefined, campAdd: false, priority: false },
-  counsel: { ticket: 0, study: 0, counsel: 1, mode: "online", camp: undefined, campAdd: false, priority: false },
-  camp: { ticket: 0, study: 0, counsel: 0, mode: null, camp: { region: "domestic", place: "", start: "", end: "", nights: null, seats: null }, campAdd: false, priority: false },
+const startParts: Record<PayKind, Pick<PayProduct, "ticket" | "study" | "counsel" | "mode" | "camp" | "priority">> = {
+  ticket: { ticket: 1, study: 0, counsel: 0, mode: null, camp: undefined, priority: false },
+  package: { ticket: 4, study: 0, counsel: 0, mode: null, camp: undefined, priority: false },
+  study: { ticket: 0, study: 15, counsel: 0, mode: null, camp: undefined, priority: false },
+  counsel: { ticket: 0, study: 0, counsel: 1, mode: "online", camp: undefined, priority: false },
+  camp: { ticket: 0, study: 0, counsel: 0, mode: null, camp: { region: "domestic", place: "", start: "", end: "", nights: null, seats: null }, priority: false },
 };
 
 function Edit({ row }: { row?: PayProduct }) {
@@ -356,15 +354,7 @@ function Edit({ row }: { row?: PayProduct }) {
             </FormRow>
             )}
             {f.ticket > 0 && (
-              <FormRow label="캠프 혜택">
-                <label className="a2-choice">
-                  <input
-                    type="checkbox"
-                    checked={!!f.campAdd}
-                    onChange={(e) => set({ campAdd: e.target.checked })}
-                  />
-                  결제할 때 캠프 추가
-                </label>
+              <FormRow label="혜택">
                 <label className="a2-choice">
                   <input
                     type="checkbox"

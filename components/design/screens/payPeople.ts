@@ -43,20 +43,17 @@ export const lotsOf = (s: Student, kind: LotKind) =>
 export const leftOf = (s: Student, kind: LotKind) => lotsOf(s, kind).reduce((sum, l) => sum + l.count, 0);
 
 /** 고른 학생과 산 상품 — 주소로 바로 열면 이 처음 값이 보인다 */
-const order = { picked: ["seojun"], product: "PRD-0003", camp: "" };
+const order = { picked: ["seojun"], product: "PRD-0003" };
 
 export const pickStudents = (ids: string[]) => {
   order.picked = ids;
 };
 export const pickedStudents = () => students.filter((s) => order.picked.includes(s.id));
 export const paidProduct = (): PayProduct => payProducts.find((p) => p.id === order.product)!;
-/** 상품에 더해 함께 결제한 캠프 */
-export const paidCamp = (): PayProduct | null => payProducts.find((p) => p.id === order.camp) ?? null;
 
 /** 결제 — 고른 학생마다 상품의 구성만큼 이용권이 는다 */
-export const payFor = (p: PayProduct, camp: PayProduct | null) => {
+export const payFor = (p: PayProduct) => {
   order.product = p.id;
-  order.camp = camp?.id ?? "";
   for (const s of pickedStudents()) {
     const until = untilDate(TODAY, p.months ?? 12);
     for (const kind of ["ticket", "study", "counsel"] as const) {
