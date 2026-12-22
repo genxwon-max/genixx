@@ -84,9 +84,10 @@ export type DesignState = {
  *   design10 2026-12-04 문항 출제에서 문항마다 「음성 입력」 체크와 CBT의 음성 입력 단추(사용자 요청)
  *   design15 2026-12-09 보호자 홈 「학생으로 진단할까요?」 창 다듬기 — 지킬 것을 왼쪽 정렬 상자로 · 짧은 말 · 같은 너비 단추, 최종 제출 뒤 결과는 언제 · 어디서 보나 · 지금 할 일 안내, 보호자 결과 리포트 「전문가 확인 중」에 나오는 날 · 보는 법, 홈 · 학생 탭 학생 목록 칸 맞추기, 풀던 과목이 있으면 「진단 시작」 대신 「이어서 풀기」부터 하라는 창(사용자 요청)
  *   design16 2026-12-12 리포트를 섹션으로 나누어 만들기 — 해석 템플릿 = 섹션 하나(글 · 가로/세로 막대 · 육각형 · 표 · 이미지 …, 항목 · 글꼴 · 제목/본문 크기 · 제목 표시), 조립 규칙 = 오른쪽 템플릿을 A4 쪽에 끌어다 놓고 크기를 바꾸는 편집 화면, 정밀본 17쪽 · 요약본 3쪽 · 시스템 설정 알림(사용자 요청)
+ *   design20 2026-12-22 결제와 상품 관리를 새 상품 구성에 맞추기 — 응시권 1 · 4회 · 패키지 셋 · 맞춤학습 · 상담, 결제하면 이용권이 생기고 접수할 때 쓴다(사용자 요청)
  *   design11 2026-12-07 새 공지 폼의 썸네일 칸과 링크 열기 방식(새 탭 / 현재 탭), 1:1 문의의 카카오톡 채널, CBT 수학 기호 판, 최종 제출 학부모 설문 이메일, 정답과 해설의 리포트 단추, 리포트 승인의 「정밀본 보기」 이동 링크(사용자 요청)
  */
-export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11" | "design15" | "design16";
+export type DesignArea = "design" | "design2" | "design3" | "design4" | "design5" | "design8" | "design9" | "design10" | "design11" | "design15" | "design16" | "design20";
 
 export type DesignScreen = {
   /** 화면 컴포넌트를 찾는 열쇠 (app/(design)/design/[...path]/page.tsx · design2/[...path]/page.tsx) */
@@ -1933,6 +1934,64 @@ export const designScreens: DesignScreen[] = [
     states: [
       { slug: "", name: "AI 칸 · 프롬프트와 첨부 파일", who: "최상위 관리자", note: "다른 AI 프롬프트 화면과 같은 모양 · AI마다 맨 아래에 파일 첨부 · 1번 글쓰기 · 2번 확인하기" },
       { slug: "try", name: "예시로 써 보기", who: "최상위 관리자", note: "AI가 읽은 것(써야 할 내용 · 예시 · 파일 · 학생 자료)과 쓴 글을 나란히" },
+    ],
+  },
+  /* ── design20 — 결제와 상품 관리(2026-12-22 요청) ── */
+  {
+    id: "pay-products",
+    area: "design20",
+    zone: "my",
+    name: "결제 · 응시권 · 패키지 · 맞춤학습 · 상담",
+    wbs: "PAY-03",
+    real: "/my/payments",
+    base: "/my/payments",
+    states: [
+      { slug: "", name: "학생 선택 · 남은 이용권 · 결제 내역", who: "보호자", note: "학년이 달라도 함께 결제 · 이용권마다 사용 기한" },
+      { slug: "checkout", name: "상품 고르기 · 전체", who: "보호자", note: "종류별로 묶은 상품 11개 · 결제 수단은 KG이니시스 하나" },
+      { slug: "checkout/ticket", name: "상품 고르기 · 응시권", who: "보호자", note: "1회 50,000원 · 4회 100,000원 · 고르기 전 금액은 —" },
+      { slug: "checkout/package", name: "상품 고르기 · 패키지", who: "보호자", note: "다섯 가지 — 상담은 온라인 · 오프라인으로 나눈다" },
+      { slug: "checkout/study", name: "상품 고르기 · 맞춤학습", who: "보호자", note: "15회 10,000원" },
+      { slug: "checkout/counsel", name: "상품 고르기 · 상담", who: "보호자", note: "온라인 100,000원 · 오프라인 200,000원" },
+      { slug: "checkout/camp", name: "상품 고르기 · 캠프", who: "보호자", note: "일정(몇 박 며칠) · 장소 · 가격 미정" },
+      { slug: "done", name: "결제 완료 · 학생 여럿 또는 상담 · 맞춤학습", who: "보호자", note: "학생 한 명의 응시권 결제는 이 화면 없이 진단 접수로 바로 간다" },
+    ],
+  },
+  {
+    id: "student-ticket-apply",
+    area: "design20",
+    zone: "student",
+    name: "진단 접수 · 결제하고 들어온 학생 화면",
+    wbs: "ASM-01",
+    real: "/student/apply",
+    base: "/student/apply",
+    states: [
+      { slug: "paid", name: "결제한 뒤 바로", who: "보호자가 연 학생 화면", note: "「결제가 끝났습니다」 · 남은 응시권 · 접수할 진단 목록" },
+      { slug: "seojun", name: "이서준 · 초등 4학년", who: "보호자가 연 학생 화면", note: "「진단 접수」를 눌러 들어옴" },
+      { slug: "seoyeon", name: "이서연 · 초등 6학년 · 응시권 없음", who: "보호자가 연 학생 화면", note: "접수하기를 누르면 결제로 보낸다" },
+    ],
+  },
+  {
+    id: "product-catalog",
+    area: "design20",
+    zone: "admin2",
+    name: "상품 관리 · 새 상품 구성",
+    wbs: "PAY-01",
+    real: "/admin2/products",
+    base: "/admin2/products",
+    states: [
+      { slug: "", name: "목록", who: "최상위 관리자", note: "종류 다섯(응시권 · 패키지 · 맞춤학습 · 상담 · 캠프) · 구성 열" },
+      { slug: "new", name: "상품 등록", who: "최상위 관리자", note: "구성(회수) · 상담 방식 · 이용 기간" },
+      { slug: "PRD-0002", name: "수정 · 응시권 1회", who: "최상위 관리자" },
+      { slug: "PRD-0003", name: "수정 · 응시권 4회", who: "최상위 관리자" },
+      { slug: "PRD-0004", name: "수정 · 4회권 + 맞춤학습", who: "최상위 관리자", note: "105,000원" },
+      { slug: "PRD-0005", name: "수정 · 4회권 + 온라인 상담", who: "최상위 관리자", note: "189,000원" },
+      { slug: "PRD-0006", name: "수정 · 4회권 + 오프라인 상담", who: "최상위 관리자", note: "250,000원" },
+      { slug: "PRD-0007", name: "수정 · 4회권 + 온라인 상담 + 맞춤학습", who: "최상위 관리자", note: "198,000원" },
+      { slug: "PRD-0008", name: "수정 · 4회권 + 오프라인 상담 + 맞춤학습", who: "최상위 관리자", note: "259,000원" },
+      { slug: "PRD-0009", name: "수정 · 맞춤학습 15회", who: "최상위 관리자", note: "10,000원" },
+      { slug: "PRD-0010", name: "수정 · 온라인 상담", who: "최상위 관리자", note: "100,000원" },
+      { slug: "PRD-0011", name: "수정 · 오프라인 상담", who: "최상위 관리자", note: "200,000원" },
+      { slug: "PRD-0012", name: "수정 · 캠프", who: "최상위 관리자", note: "일정 · 장소 · 정원 · 가격 미정" },
     ],
   },
 ];

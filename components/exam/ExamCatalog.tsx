@@ -176,6 +176,8 @@ type Item = {
   mine: boolean;
   action: ApplyAction;
   onApply: () => void;
+  /** 금액 대신 적을 응시료 — 「응시권 1회」 */
+  feeText?: string;
 };
 
 /**
@@ -269,6 +271,7 @@ export function CatalogView({
   initial,
   feeFilter = false,
   gradeChips = false,
+  feeText,
 }: CatalogProps & {
   rounds: CatalogRound[];
   /** 처음에 걸어 둘 보기 방식 · 검색어 · 응시료 — 디자인 보기가 「카드로 보기」 · 「찾는 진단 없음」을 주소로 굳힌다 */
@@ -283,6 +286,8 @@ export function CatalogView({
    * (/student/apply) 시안(2026-12-02 사용자 요청). 처음에는 내 학년이 골라져 있다
    */
   gradeChips?: boolean;
+  /** 응시료 칸에 금액 대신 적을 글 — 응시권으로 접수하는 /design20 시안만 넘긴다 */
+  feeText?: (round: CatalogRound) => string;
 }) {
   const skin = skins[skinId];
 
@@ -308,6 +313,7 @@ export function CatalogView({
         mine: mine === track.id,
         action: actionOf(round, track.id),
         onApply: () => onApply?.(round, track.id),
+        feeText: feeText?.(round),
       })),
     )
     .filter(() => other === null)
@@ -972,7 +978,7 @@ function ListView({
                   <br />~ {dotDate(it.round.closesOn)}
                 </td>
                 <td className={`${td} text-center text-[13px] tabular-nums`}>
-                  <Fee round={it.round} />
+                  <Fee round={it.round} text={it.feeText} />
                 </td>
                 <td
                   className={`${td} text-center text-[13px] font-semibold ${stateTone[it.round.availability]}`}
@@ -1000,7 +1006,8 @@ function ListView({
  * 지난 진단에도 값을 적는다. 「접수 마감」 줄의 값이 대시로 비면 그 진단이 얼마짜리였는지
  * 알 수 없고, 다음 분기에 얼마를 준비해야 하는지도 거기서 가늠한다.
  */
-function Fee({ round }: { round: CatalogRound }) {
+function Fee({ round, text }: { round: CatalogRound; text?: string }) {
+  if (text) return <span className="font-semibold text-soft-ink">{text}</span>;
   return (
     <>
       {examDiscounted(round) && (
@@ -1057,7 +1064,7 @@ function ActionCell({
 
 /* ───────────────────────── 카드 ───────────────────────── */
 
-function ExamCard({ skin, round, track, name, mine, action, onApply }: Item & { skin: Skin }) {
+function ExamCard({ skin, round, track, name, mine, action, onApply, feeText }: Item & { skin: Skin }) {
   const total = round.subjects.reduce((sum, s) => sum + s.minutes, 0);
 
   return (
@@ -1116,7 +1123,7 @@ function ExamCard({ skin, round, track, name, mine, action, onApply }: Item & { 
         <p className="mt-2 flex items-baseline justify-between border-t border-slate-100 pt-2 text-[13px] tabular-nums">
           <span className="text-[12px] font-bold text-soft-muted">응시료</span>
           <span>
-            <Fee round={round} />
+            <Fee round={round} text={feeText} />
           </span>
         </p>
 
